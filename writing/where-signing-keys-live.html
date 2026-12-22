@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where your signing keys live</title>
+<meta name="claude:search" content="An article from GlassVault Security mapping where the token and SAML signing keys live in Okta and Microsoft Entra ID, who rotates each one, and what identity teams should check this quarter as post-quantum guidance arrives. Long-form blog post with two reference tables and a short checklist, in blue and white with serif headings.">
+<meta name="description" content="A map of the signing keys behind every sign-in in Okta and Entra ID, who rotates each one, and what to do about them this quarter.">
+<meta property="og:title" content="Where your signing keys live, and why Okta just told you to find them">
+<meta property="og:description" content="A map of the signing keys behind every sign-in in Okta and Entra ID, and what to do about them this quarter.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://glassvaultsec.net/writing/where-signing-keys-live.html">
+<meta property="og:image" content="https://glassvaultsec.net/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Canela Web";src:url("../fonts/Canela-Regular-Web.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/Inter-Variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{color-scheme:light;--blue:#2747e8;--ink:#121826;--body:#3f4756;--muted:#5f6779;--line:#cdd2dd;--white:#fff;--on-blue:#e4e9ff;--tint:#eef1fd;
+--replace:#c42b2b;--plan:#f08c2e;--interim:#2f5ae8;--pq:#0f9d94;
+--serif:"Canela Web","Canela","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--body);font:17.5px/1.7 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink);margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--plan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);padding:20px max(5vw,16px) clamp(44px,7vw,88px);color:var(--on-blue)}
+.top .in{max-width:1240px;margin:0 auto}
+.top nav{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-bottom:clamp(40px,6vw,80px)}
+.mark{font-family:var(--serif);font-size:28px;text-decoration:none;margin-right:auto;display:inline-block;color:var(--white)}
+.top nav ul{display:flex;gap:4px 24px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.top nav ul a{color:var(--white);text-decoration:none;font-size:15px;padding:10px 0;display:inline-block}
+.top nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
+.head{max-width:860px}
+.head h1{color:var(--white);font-size:clamp(36px,5.2vw,60px);line-height:1.04;letter-spacing:-.015em;margin-bottom:20px}
+.dek{font-size:20px;line-height:1.5;margin:0 0 22px;max-width:36em}
+.by{font-size:15px;margin:0}
+</style>
+<header class="top">
+  <div class="in">
+    <nav aria-label="Main">
+      <a class="mark" href="../index.html">
+        GlassVault
+      </a>
+      <ul>
+        <li><a href="../index.html#fieldwork">Fieldwork</a></li>
+        <li><a href="../index.html#research">Research</a></li>
+        <li><a href="../index.html#writing">Writing</a></li>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="head">
+      <h1>Where your signing keys live, and why Okta just told you to find them</h1>
+      <p class="dek">A map of the keys behind every sign-in in Okta and Entra ID, who rotates each one, and what to do about them this quarter.</p>
+      <p class="by">By John Daniel, December 21, 2026</p>
+    </div>
+  </div>
+</header>
+
+<style>
+article{max-width:760px;margin:0 auto;padding:clamp(40px,6vw,72px) max(5vw,16px) 24px}
+article p{margin:0 0 1.15em}
+article h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;margin:1.8em 0 .6em}
+article h3{font-size:24px;line-height:1.2;margin:1.4em 0 .5em}
+article ol{padding-left:1.3em;margin:0 0 1.2em}
+article li{margin-bottom:.6em}
+article strong{color:var(--ink);font-weight:600}
+.note{background:var(--tint);border-radius:14px;padding:18px 22px;color:var(--ink);font-size:16.5px;margin:1.6em 0}
+.note p:last-child{margin:0}
+.wide{max-width:1080px;margin:1.4em auto 1.8em;padding:0 max(5vw,16px)}
+.wide table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.5}
+.wide caption{text-align:left;font-family:var(--serif);font-size:22px;color:var(--ink);padding-bottom:10px}
+.wide th{text-align:left;font-weight:600;color:var(--ink);font-size:14px;border-bottom:2px solid var(--ink);padding:10px 14px 10px 0;vertical-align:bottom}
+.wide td{border-bottom:1px solid var(--line);padding:12px 14px 12px 0;vertical-align:top}
+.wide td:first-child{color:var(--ink);font-weight:600;width:22%}
+.labels{list-style:none;padding:0;margin:0 0 1.2em;border-top:1px solid var(--line)}
+.labels li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line);margin:0;font-size:16.5px}
+.labels i{width:14px;height:14px;border-radius:50%;margin-top:6px}
+.labels b{color:var(--ink);font-weight:600}
+.labels span{grid-column:2;color:var(--muted)}
+@media (max-width:700px){
+  .wide table,.wide tbody,.wide tr,.wide td{display:block;width:auto}
+  .wide thead{display:none}
+  .wide tr{border-bottom:1px solid var(--line);padding:12px 0}
+  .wide td{border:0;padding:3px 0 3px 8.5em;position:relative}
+  .wide td:first-child{width:auto;padding-left:0;font-size:17px}
+  .wide td:not(:first-child)::before{content:attr(data-l);position:absolute;left:0;width:8em;color:var(--muted);font-size:13.5px}
+}
+</style>
+<article>
+  <p>If you run Okta or Entra ID, you own more cryptography than your org chart says you do. Every sign-in your identity provider hands out is signed, and every app that accepts it is trusting the key that did the signing. Most identity teams have never sat down and listed those keys. Until this month, there wasn't much of a reason to.</p>
+
+  <p>That changed in December. On December 2, the NSA published an advisory called <em>Immediate Actions to Push Toward Post-Quantum</em>, telling owners, operators and vendors of national security systems to speed up their move to post-quantum cryptography. Most of us don't run national security systems, but the advisory's first priority applies to everyone: find out what cryptography you're actually using. On December 15, <a href="https://developer.okta.com/blog/2026/12/15/post-quantum-identity/" rel="noopener">Okta's developer blog</a> gave identity teams the same first step. Inventory your SAML apps, their certificates and who owns them, and check which signing algorithm your OIDC apps use.</p>
+
+  <p>The next day Okta put dates on its own side of the work. Its <a href="https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/" rel="noopener">readiness roadmap</a> moves token and assertion signing to RSA-3072 or larger in the second quarter of 2027 and makes post-quantum token signing (ML-DSA) generally available in the second half. In the Okta Integration Network, ML-DSA will start as opt-in for each org and each app, with RS256 still supported alongside it. SAML is the exception: there's no post-quantum standard for signing SAML assertions yet, so Okta's advice is OIDC for new apps and a migration plan for the SAML apps you already have.</p>
+
+  <p>So here's the map I wish I'd had the first time I went looking.</p>
+
+  <h2>Why the signing keys are the part that matters</h2>
+
+  <p>When Okta or Entra signs someone in to an app, it hands the app a token or a SAML assertion that says who the person is. The app believes it because it checks the signature against a public key it already trusts. Whoever holds the matching private key can make that statement about anyone, to every app that trusts the key. That's the idea behind the attack known as Golden SAML: steal the signing key, and you can sign in as anyone you like without a password or MFA prompt ever coming into it.</p>
+
+  <p>Today those keys are RSA or elliptic-curve keys, and the public half is published on purpose so apps can check signatures. A large enough quantum computer could, in principle, work out the private key from the public one. Nobody has a machine like that today, and the agencies say so: the NSA and two partner agencies have said recent advances don't present an immediate and widespread threat. The guidance is urgent anyway because identity changes are slow. Every app holding a copy of a certificate has to be touched, and some of those apps belong to vendors who haven't shipped post-quantum support yet.</p>
+
+  <div class="note"><p>Neither SAML nor OIDC is post-quantum today. Both usually sign with RSA or elliptic-curve keys, and only OIDC has a post-quantum path on Okta's roadmap so far. The work right now is knowing where your keys are, so the move is planned instead of rushed.</p></div>
+
+  <h2>Where the keys live in Okta</h2>
+  <p>Six places hold or trust a signing key in a typical Okta org. Okta handles the first two for you. The rest are yours or someone else's to watch.</p>
+</article>
+
+<div class="wide">
+  <table>
+    <caption>Okta</caption>
+    <thead><tr><th scope="col">Where</th><th scope="col">What it signs or trusts</th><th scope="col">Who rotates it</th><th scope="col">Worth checking</th></tr></thead>
+    <tbody>
+      <tr><td>Org authorization server</td><td data-l="Signs">ID tokens for apps that sign in through Okta's built-in server</td><td data-l="Rotated by">Okta, automatically. Admins can't rotate these keys themselves.</td><td data-l="Check">Which algorithm each app expects</td></tr>
+      <tr><td>Custom authorization servers</td><td data-l="Signs">Access and ID tokens for your own apps and APIs</td><td data-l="Rotated by">Okta, about four times a year, unless an admin switched the server to manual rotation</td><td data-l="Check">Servers set to manual, and when they last rotated</td></tr>
+      <tr><td>SAML app certificates</td><td data-l="Signs">The assertion each SAML app receives</td><td data-l="Rotated by">You. Okta's standard certificate is valid for 10 years.</td><td data-l="Check">Expiry dates, leftover SHA-1 certificates, and an owner for every app</td></tr>
+      <tr><td>Identity providers</td><td data-l="Trusts">Sign-ins Okta accepts from partners or acquired companies</td><td data-l="Rotated by">The other organization</td><td data-l="Check">The key size and expiry of each certificate you trust</td></tr>
+      <tr><td>App credentials</td><td data-l="Trusts">Keys apps use to prove who they are to Okta (private key JWT)</td><td data-l="Rotated by">Whoever owns the app</td><td data-l="Check">Keys nobody has touched since setup</td></tr>
+      <tr><td>Passkeys and security keys</td><td data-l="Trusts">Each user's sign-in from their own device</td><td data-l="Rotated by">The device</td><td data-l="Check">Which authenticator types your policies allow</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<article style="padding-top:0">
+  <p>The SAML row is where most of the work hides. Okta emails admins 60 days before a custom SAML app's certificate expires, and each app has to be renewed on its own. A ten-year certificate also means the person who set it up has usually moved on by the time it comes due, and the app's vendor holds a copy that has to change at the same moment yours does.</p>
+
+  <p>Okta's roadmap covers what Okta itself signs with. The partner identity providers you trust and the keys your apps register for private key JWT aren't on it; those change when their owners change them. One question worth putting to Okta now: when assertion signing moves to RSA-3072, how does the new certificate reach each SAML app that keeps its own copy? The roadmap doesn't say.</p>
+
+  <h2>Where the keys live in Entra ID</h2>
+  <p>Entra works the same way, with a few places that are easy to forget because they were set up for something else.</p>
+</article>
+
+<div class="wide">
+  <table>
+    <caption>Entra ID</caption>
+    <thead><tr><th scope="col">Where</th><th scope="col">What it signs or trusts</th><th scope="col">Who rotates it</th><th scope="col">Worth checking</th></tr></thead>
+    <tbody>
+      <tr><td>Microsoft's token signing keys</td><td data-l="Signs">Tokens for every app that signs in with Entra</td><td data-l="Rotated by">Microsoft, on no fixed schedule, and at once in an emergency</td><td data-l="Check">Apps that cache keys or need someone to update them by hand</td></tr>
+      <tr><td>Enterprise app SAML certificates</td><td data-l="Signs">SAML tokens for each gallery or custom app</td><td data-l="Rotated by">You. Entra creates them with a three-year life.</td><td data-l="Check">Expiry dates, SHA-1 signing, and whether expiry emails reach anyone who still works there</td></tr>
+      <tr><td>App registration certificates</td><td data-l="Trusts">Apps and scripts proving who they are to Entra</td><td data-l="Rotated by">Whoever owns the app</td><td data-l="Check">Long-lived certificates with no owner</td></tr>
+      <tr><td>Federated domains</td><td data-l="Trusts">Sign-ins handled by AD FS or another identity provider</td><td data-l="Rotated by">Whoever runs that server</td><td data-l="Check">Token-signing certificates on servers people forgot about</td></tr>
+      <tr><td>Workload identity federation</td><td data-l="Trusts">Tokens from GitHub Actions and other outside issuers</td><td data-l="Rotated by">The outside issuer</td><td data-l="Check">Which outside issuers you trust, and for which apps</td></tr>
+      <tr><td>Certificate-based authentication</td><td data-l="Trusts">Users signing in with smart cards or certificates</td><td data-l="Rotated by">Your PKI team</td><td data-l="Check">The certificate authorities you trust and their key sizes</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<article style="padding-top:0">
+  <p>One Entra detail catches a lot of teams. By default, the expiry notices for an enterprise app's SAML certificate go only to the admin who added the app. If that person left two years ago, nobody hears the warning.</p>
+
+  <h2>How I sort what you find</h2>
+  <p>Once you have the list, every key gets one of four labels. They follow a public reading of the NSA advisory, whose inventory step flags elliptic curves other than P-384 and P-521, as well as EdDSA.</p>
+  <ul class="labels">
+    <li><i style="background:var(--replace)"></i><b>Replace now</b><span>Weak whatever your post-quantum plans are, such as RSA below 2048 bits or a SHA-1 certificate</span></li>
+    <li><i style="background:var(--plan)"></i><b>Needs a plan</b><span>RSA below 3072 bits, or a curve the advisory flags, such as P-256</span></li>
+    <li><i style="background:var(--interim)"></i><b>Interim</b><span>RSA-3072 or larger, P-384 or P-521: fine for now, still not post-quantum</span></li>
+    <li><i style="background:var(--pq)"></i><b>Post-quantum</b><span>A NIST post-quantum algorithm such as ML-DSA</span></li>
+  </ul>
+  <p>Expect most of your list to land on "Needs a plan." RSA-2048 is what most platforms sign with today. That isn't an emergency. It means you'll want a migration path for that key, and you'll want to know which apps break when it changes.</p>
+
+  <h2>What I'd do this quarter</h2>
+  <ol>
+    <li><strong>Check your custom domain certificate, if you have one.</strong> It isn't a signing key, but it has the nearest deadline. If you upload your own TLS certificate for an Okta custom domain, ask your certificate authority whether its chain uses P-256. Okta's roadmap says to move to a different chain before February 23, 2027, the date it gives for Windows to stop trusting P-256 chains, with Chrome and Edge following on March 15.</li>
+    <li><strong>List every SAML app with an owner and an expiry date.</strong> Okta's post puts this first, and it's the step most teams have never done.</li>
+    <li><strong>Write down what each OIDC issuer signs with.</strong> It's public. Every issuer publishes its keys at a standard address.</li>
+    <li><strong>Rotate one SAML certificate on purpose.</strong> Pick a low-stakes app, rotate the certificate, and time how long it takes from start to working sign-in. Multiply by your app count and you have a real number for the migration.</li>
+    <li><strong>Ask your vendors.</strong> Okta has now published dates. Ask Microsoft the same about Entra, and ask your biggest SaaS apps when they'll be able to check a post-quantum signature. Write down who has an answer and who doesn't. I've put the four questions I ask in a <a href="vendor-questions.html">free handout</a>.</li>
+    <li><strong>Choose OIDC when an app offers both.</strong> OIDC apps fetch the provider's current keys from a published address, while SAML apps usually need a certificate pasted in by hand. When the algorithms change, that difference is the whole job.</li>
+  </ol>
+
+  <p>None of this needs new tools. Most of it is an afternoon in the admin console with a spreadsheet, and the hard part is finding the time to sit down and do it.</p>
+
+  <div class="note">
+    <p>In January I'm releasing a free, open-source check that does step 2 for you: point it at your Okta org or Entra tenant and it labels every published signing key, with no credentials needed. For the whole picture, including every SAML app and what depends on each key, that's what my <a href="../index.html#fieldwork">Identity Crypto Readiness Review</a> covers.</p>
+  </div>
+
+  <h3>Sources</h3>
+  <ul style="font-size:15px;padding-left:1.2em">
+    <li><a href="https://www.csoonline.com/article/4256210/nsa-urges-immediate-post-quantum-shift-after-ai-labs-report-cryptography-breakthroughs.html" rel="noopener">CSO Online on the NSA's December 2026 advisory</a></li>
+    <li><a href="https://developer.okta.com/blog/2026/12/15/post-quantum-identity/" rel="noopener">Okta Developer Blog: post-quantum identity (December 15, 2026)</a></li>
+    <li><a href="https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/" rel="noopener">Okta: path to post-quantum cryptography readiness (December 16, 2026)</a></li>
+    <li><a href="https://developer.okta.com/docs/concepts/key-rotation" rel="noopener">Okta: key rotation</a> and <a href="https://support.okta.com/help/s/article/how-to-trigger-the-notification-for-okta-keys-before-rotation-is-done" rel="noopener">how often it happens</a></li>
+    <li><a href="https://support.okta.com/help/s/article/how-to-generate-2-year-saml-signing-certificates" rel="noopener">Okta: the standard 10-year SAML certificate</a> and <a href="https://support.okta.com/help/s/article/how-to-rotate-signing-certificate-for-custom-saml-applications" rel="noopener">renewing custom SAML apps</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/tutorial-manage-certificates-for-federated-single-sign-on" rel="noopener">Microsoft: managing SAML certificates in Entra ID</a></li>
+    <li><a href="https://learn.microsoft.com/entra/identity-platform/signing-key-rollover" rel="noopener">Microsoft: signing key rollover</a></li>
+  </ul>
+</article>
+
+<style>
+.end{background:var(--blue);color:var(--on-blue);padding:clamp(40px,6vw,72px) max(5vw,16px) clamp(24px,3vw,36px);margin-top:clamp(40px,6vw,72px)}
+.end .in{max-width:1240px;margin:0 auto}
+.end h2{color:var(--white);font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:0 0 14px}
+.end p{max-width:36em;margin:0 0 20px}
+.end a.btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:999px;background:var(--white);color:var(--blue);font-weight:600;font-size:15.5px;text-decoration:none}
+.end .foot{border-top:1px solid rgba(255,255,255,.3);margin-top:clamp(32px,5vw,56px);padding-top:22px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:14px}
+.end .foot p{margin:0}
+.wordmark{display:block;width:100%;height:auto;margin-top:clamp(36px,6vw,72px);overflow:visible}
+.wordmark text{font-family:var(--serif);font-size:1000px;fill:var(--white)}
+</style>
+<section class="end" aria-labelledby="end-h">
+  <div class="in">
+    <h2 id="end-h">Want the whole list made for you?</h2>
+    <p>A readiness review maps every signing key and certificate in your Okta and Entra ID tenants, shows what depends on each one, and ranks what to change first. Read-only, at a fixed fee.</p>
+    <a class="btn" href="../index.html#contact">Get in touch</a>
+    <div class="foot">
+      <p>© 2026 GlassVault Security</p>
+      <p>This site uses no cookies, analytics or tracking.</p>
+    </div>
+    <svg class="wordmark" viewBox="0 -790 4381 806" aria-hidden="true" focusable="false"><text x="0" y="0" textLength="4381" lengthAdjust="spacingAndGlyphs">GlassVault</text></svg>
+  </div>
+</section>
+
+</body>
+</html>

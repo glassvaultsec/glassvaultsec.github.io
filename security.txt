@@ -1,0 +1,4 @@
+Contact: mailto:hello@glassvaultsec.net
+Expires: 2027-12-18T05:00:00.000Z
+Preferred-Languages: en
+Canonical: https://glassvaultsec.net/.well-known/security.txt

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four questions for your SaaS vendors</title>
+<meta name="claude:search" content="A free one-page handout from GlassVault Security with four questions identity teams can ask their SaaS vendors about SAML and OIDC signing key rollover and post-quantum readiness. Each question explains why it matters and what a good answer sounds like, followed by a blank table for recording each app's answers. Printable checklist in blue and white with serif headings.">
+<meta name="description" content="Four questions to ask your SaaS vendors before your identity provider's signing keys change, with what a good answer sounds like and a table to record the answers.">
+<meta property="og:title" content="Four questions for your SaaS vendors before your signing keys change">
+<meta property="og:description" content="Which apps will pick up a new signing key on their own, and which will need a ticket, a maintenance window or a migration.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://glassvaultsec.net/writing/vendor-questions.html">
+<meta property="og:image" content="https://glassvaultsec.net/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Canela Web";src:url("../fonts/Canela-Regular-Web.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/Inter-Variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{color-scheme:light;--blue:#2747e8;--ink:#121826;--body:#3f4756;--muted:#5f6779;--line:#cdd2dd;--white:#fff;--on-blue:#e4e9ff;--tint:#eef1fd;--good:#0f9d94;--ask:#f08c2e;
+--serif:"Canela Web","Canela","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--body);font:17px/1.65 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink);margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--ask);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);padding:20px max(5vw,16px) clamp(40px,6vw,76px);color:var(--on-blue)}
+.top .in{max-width:1240px;margin:0 auto}
+.top nav{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,72px)}
+.mark{font-family:var(--serif);font-size:28px;text-decoration:none;margin-right:auto;display:inline-block;color:var(--white)}
+.top nav ul{display:flex;gap:4px 24px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.top nav ul a{color:var(--white);text-decoration:none;font-size:15px;padding:10px 0;display:inline-block}
+.top nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
+.head{max-width:860px}
+.head h1{color:var(--white);font-size:clamp(34px,5vw,56px);line-height:1.04;letter-spacing:-.015em;margin-bottom:18px}
+.dek{font-size:19px;line-height:1.5;margin:0 0 20px;max-width:36em}
+.by{font-size:15px;margin:0}
+</style>
+<header class="top">
+  <div class="in">
+    <nav aria-label="Main">
+      <a class="mark" href="../index.html">
+        GlassVault
+      </a>
+      <ul>
+        <li><a href="../index.html#fieldwork">Fieldwork</a></li>
+        <li><a href="../index.html#research">Research</a></li>
+        <li><a href="../index.html#writing">Writing</a></li>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="head">
+      <h1>Four questions for your SaaS vendors before your signing keys change</h1>
+      <p class="dek">Every SAML app keeps its own copy of your identity provider's certificate. These four questions show which apps will pick up a new key on their own, and which will need a ticket, a maintenance window or a migration.</p>
+      <p class="by">A free handout from John Daniel, GlassVault Security · December 21, 2026</p>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:clamp(36px,5vw,64px) max(5vw,16px) 8px}
+main>p{margin:0 0 1.1em;max-width:40em}
+.copy{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--blue);background:var(--white);color:var(--blue);font:600 15px var(--sans);cursor:pointer;margin:4px 0 8px}
+.copy:hover{background:var(--tint)}
+.copied{font-size:14px;color:var(--muted);margin-left:12px}
+.qs{list-style:none;margin:28px 0 0;padding:0;counter-reset:q}
+.qs>li{counter-increment:q;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 18px;padding:26px 0;border-top:1px solid var(--line);break-inside:avoid}
+.qs>li::before{content:counter(q);font-family:var(--serif);font-size:40px;line-height:1;color:var(--blue)}
+.qs h2{font-size:clamp(23px,2.8vw,28px);line-height:1.18;margin-bottom:10px}
+.qs p{margin:0 0 12px}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ans div{border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.5;color:var(--ink)}
+.ans b{display:block;font-size:13.5px;font-weight:600;margin-bottom:2px}
+.ok{background:#e3f5f3}.ok b{color:#0b6e68}
+.fu{background:#fdf0e3}.fu b{color:#9a5410}
+@media (max-width:640px){.qs>li{grid-template-columns:minmax(0,1fr)}.qs>li::before{margin-bottom:8px}.ans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+  <p>Okta plans to move token and assertion signing to RSA-3072 or larger in the second quarter of 2027, and to offer post-quantum token signing in the second half of the year. Entra rotates its own keys on its own schedule, and your SAML certificates expire every one to ten years depending on the platform. Each of those changes is a new key, and a new key only reaches an app that goes and gets it, or that someone updates by hand.</p>
+  <p>I'd paste these into your next security questionnaire or renewal call, and write each vendor's answers next to the app in your inventory.</p>
+  <button class="copy" type="button" id="copy">Copy the four questions</button><span class="copied" id="copied" aria-live="polite"></span>
+
+  <ol class="qs">
+    <li>
+      <div>
+        <h2>Can your SSO settings take our identity provider's metadata URL and check it for changes on their own?</h2>
+        <p>A metadata URL carries the current signing certificate. An app that reads it on a schedule picks up a new key without anyone pasting anything. Microsoft asks app vendors to read the per-application metadata URL that Entra publishes, and to check it at least every 24 hours.</p>
+        <div class="ans"><div class="ok"><b>A good answer</b>Yes, and it re-reads the URL at least daily.</div><div class="fu"><b>Worth a follow-up</b>Uploading a certificate is the only option, or a new key means opening a support ticket.</div></div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Can you trust two signing certificates at once while we move from the old one to the new one?</h2>
+        <p>A smooth rollover adds the new certificate as a secondary while it's still inactive, then promotes it once the identity provider starts signing with it. An app with room for one certificate has to switch at the same moment you do, which usually means a maintenance window and a few failed sign-ins.</p>
+        <div class="ans"><div class="ok"><b>A good answer</b>Yes, a primary and a secondary, with the new one added before it's used.</div><div class="fu"><b>Worth a follow-up</b>One certificate field, swapped by hand at an agreed time.</div></div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>Do you support OpenID Connect, and do you read our signing keys from the issuer's published key set?</h2>
+        <p>OIDC apps fetch the provider's current keys from a published address, so a key change needs nobody on either side. Okta recommends OIDC for new integrations, and OIDC tokens are where its post-quantum signing is planned to start.</p>
+        <div class="ans"><div class="ok"><b>A good answer</b>Yes, with keys read from the issuer's discovery document, never pasted in or pinned.</div><div class="fu"><b>Worth a follow-up</b>OIDC is offered, but the app still asks for a key to be pasted in.</div></div>
+      </div>
+    </li>
+    <li>
+      <div>
+        <h2>When will you be able to check a post-quantum signature, and on which protocol?</h2>
+        <p>Okta plans ML-DSA token signing for the second half of 2027, opt-in for each org and each app, with RS256 still available alongside it. SAML has no post-quantum signing standard yet, so an app that only speaks SAML has no path there today.</p>
+        <div class="ans"><div class="ok"><b>A good answer</b>A date or a published roadmap that names the protocol.</div><div class="fu"><b>Worth a follow-up</b>No date, or a SAML-only app that says it will wait for the standard.</div></div>
+      </div>
+    </li>
+  </ol>
+</main>
+
+<style>
+.log{max-width:860px;margin:0 auto;padding:8px max(5vw,16px) 24px;break-inside:avoid}
+.log h2{font-size:28px;margin:0 0 6px}
+.log p{margin:0 0 14px;max-width:40em}
+.scroll{overflow-x:auto}
+.log table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+.log th{text-align:left;font-weight:600;color:var(--ink);font-size:13.5px;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;vertical-align:bottom}
+.log td{border-bottom:1px solid var(--line);height:42px;padding:0 10px 0 0}
+.log th:first-child{width:30%}
+.note{font-size:14.5px;color:var(--muted)}
+</style>
+<section class="log" aria-labelledby="log-h">
+  <h2 id="log-h">Write the answers down</h2>
+  <p>One row per app. A yes in the first three columns means the app can follow a key change without a ticket.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">App</th><th scope="col">Metadata URL</th><th scope="col">Two certificates</th><th scope="col">OIDC with published keys</th><th scope="col">Post-quantum date</th></tr></thead>
+      <tbody>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin-top:14px">Prints on one page from your browser's print menu.</p>
+</section>
+
+<style>
+.src{max-width:860px;margin:0 auto;padding:0 max(5vw,16px) 8px}
+.src h3{font-size:22px;margin:18px 0 8px}
+.src ul{font-size:15px;padding-left:1.2em;margin:0}
+.src li{margin-bottom:6px}
+.end{background:var(--blue);color:var(--on-blue);padding:clamp(36px,5vw,64px) max(5vw,16px) clamp(24px,3vw,36px);margin-top:clamp(36px,5vw,64px)}
+.end .in{max-width:1240px;margin:0 auto}
+.end h2{color:var(--white);font-family:var(--serif);font-weight:400;font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:0 0 14px}
+.end p{max-width:36em;margin:0 0 20px}
+.end a.btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:999px;background:var(--white);color:var(--blue);font-weight:600;font-size:15.5px;text-decoration:none}
+.end .foot{border-top:1px solid rgba(255,255,255,.3);margin-top:clamp(32px,5vw,56px);padding-top:22px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:14px}
+.end .foot p{margin:0}
+.wordmark{display:block;width:100%;height:auto;margin-top:clamp(36px,6vw,72px);overflow:visible}
+.wordmark text{font-family:var(--serif);font-size:1000px;fill:var(--white)}
+@media print{
+  body{font-size:11px;line-height:1.4}
+  .top{background:none;color:var(--ink);padding:0 0 6px}
+  .top nav,.copy,.copied,.end,.log .note{display:none}
+  .head h1{color:var(--ink);font-size:20px;margin-bottom:4px}
+  .dek{font-size:11.5px;margin-bottom:2px}.by{font-size:10px}
+  main{padding:4px 0 0}main>p{margin-bottom:5px;max-width:none}
+  .qs{margin-top:4px}.qs>li{padding:6px 0;grid-template-columns:22px minmax(0,1fr);gap:0 8px}
+  .qs>li::before{font-size:18px}
+  .qs h2{font-size:13px;margin-bottom:2px}.qs p{margin-bottom:4px}
+  .ans{gap:6px}.ans div{padding:3px 7px;font-size:10px;border-radius:6px}.ans b{font-size:9.5px;margin:0}
+  .log{padding:4px 0 0}.log h2{font-size:13px;margin-bottom:2px}.log p{margin-bottom:4px}
+  .log table{min-width:0;font-size:10px}.log th{font-size:9.5px;padding:3px 8px 3px 0}.log td{height:22px}
+  .src{padding:0}.src h3{font-size:11px;margin:6px 0 2px}.src ul{font-size:9px}.src li{margin-bottom:0}
+  a{color:var(--ink);text-decoration:none}
+  @page{margin:12mm}
+}
+</style>
+<section class="src" aria-labelledby="src-h">
+  <h3 id="src-h">Sources</h3>
+  <ul>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/tutorial-manage-certificates-for-federated-single-sign-on" rel="noopener">Microsoft: managing SAML certificates, with guidance for app vendors on rotating them</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/app-gallery-sso-requirements" rel="noopener">Microsoft: SSO requirements for the Entra app gallery</a></li>
+    <li><a href="https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/" rel="noopener">Okta: path to post-quantum cryptography readiness (December 16, 2026)</a></li>
+    <li><a href="https://developer.okta.com/blog/2026/12/15/post-quantum-identity/" rel="noopener">Okta Developer Blog: post-quantum identity with OIDC (December 15, 2026)</a></li>
+  </ul>
+</section>
+
+<section class="end" aria-labelledby="end-h">
+  <div class="in">
+    <h2 id="end-h">Rather have every app checked for you?</h2>
+    <p>The <a href="../index.html#fieldwork" style="color:var(--white)">Identity Crypto Readiness Review</a> answers these questions for every SAML and OIDC app in your Okta or Entra ID tenant, alongside a full map of your signing keys. Read-only, at a fixed fee.</p>
+    <a class="btn" href="../index.html#contact">Get in touch</a>
+    <div class="foot">
+      <p>© 2026 GlassVault Security</p>
+      <p>This site uses no cookies, analytics or tracking.</p>
+    </div>
+    <svg class="wordmark" viewBox="0 -790 4381 806" aria-hidden="true" focusable="false"><text x="0" y="0" textLength="4381" lengthAdjust="spacingAndGlyphs">GlassVault</text></svg>
+  </div>
+</section>
+
+<script>
+{
+  const qs = [...document.querySelectorAll('.qs h2')].map((h, i) => (i + 1) + '. ' + h.textContent.trim());
+  const out = document.getElementById('copied');
+  document.getElementById('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(qs.join('\n'));
+      out.textContent = 'Copied';
+    } catch (e) {
+      out.textContent = 'Copy didn\u2019t work here. Select the questions and copy them instead.';
+    }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlassVault Security</title>
+<meta name="claude:search" content="A one-page website for GlassVault Security, an independent identity-security practice for teams on Okta and Microsoft Entra ID. Visitors read about its fixed-fee reviews, a free signing-key self-check tool and its Reservation research, then get in touch. Blue and white with serif headlines and a large trust-map picture, like a consulting firm's homepage or landing page.">
+<meta name="description" content="Independent identity security for Okta and Microsoft Entra ID. Fixed-fee, read-only reviews of the signing keys and certificates every sign-in depends on.">
+<meta property="og:title" content="GlassVault Security">
+<meta property="og:description" content="See where trust lives in your identity stack, and how long it should last.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://glassvaultsec.net/">
+<meta property="og:image" content="https://glassvaultsec.net/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Canela Web";src:url("fonts/Canela-Regular-Web.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/Inter-Variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{color-scheme:light;--blue:#2747e8;--ink:#121826;--body:#3f4756;--muted:#5f6779;--line:#cdd2dd;--white:#fff;--on-blue:#e4e9ff;
+--replace:#c42b2b;--plan:#f08c2e;--unknown:#8a91a0;--interim:#2f5ae8;--pq:#0f9d94;
+--serif:"Canela Web","Canela","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--body);font:16.5px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink);margin:0}
+h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.01em}
+p{margin:0 0 1em}a{color:var(--blue)}img{max-width:100%;display:block}
+.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+:focus-visible{outline:3px solid var(--plan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:var(--on-blue);padding-top:20px}
+.hero h1,.hero h2,.hero a{color:var(--white)}
+nav{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-bottom:clamp(40px,6vw,88px)}
+.mark{font-family:var(--serif);font-size:28px;text-decoration:none;margin-right:auto;display:inline-block}
+nav ul{display:flex;gap:4px 24px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{text-decoration:none;font-size:15px;padding:10px 0;display:inline-block}
+nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,64px);line-height:1.02;letter-spacing:-.015em;margin-bottom:24px}
+.lede{font-size:18px;line-height:1.6;max-width:34em;margin-bottom:32px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:999px;font-weight:600;font-size:15.5px;text-decoration:none;border:1.5px solid var(--white)}
+.btn.solid{background:var(--white);color:var(--blue)!important}
+.btn.ghost{color:var(--white)}
+.btn:hover{transform:translateY(-1px)}
+.glass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.42);border-radius:18px;padding:12px;box-shadow:0 30px 60px -20px rgba(8,16,60,.55)}
+.glass img{border-radius:10px;background:var(--white);width:100%;height:auto}
+.glass figcaption{font-size:13.5px;color:var(--on-blue);padding:10px 4px 0}
+@media (max-width:860px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:clamp(38px,10vw,52px)}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="mark" href="#">
+        GlassVault
+      </a>
+      <ul>
+        <li><a href="#fieldwork">Fieldwork</a></li>
+        <li><a href="#research">Research</a></li>
+        <li><a href="#writing">Writing</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <h1>Where trust lives, and how long it should last.</h1>
+        <p class="lede">GlassVault Security is an independent identity-security practice for teams running Okta and Microsoft Entra ID. I map the signing keys and certificates every sign-in depends on, show what trusts each one, and help you decide what to change first.</p>
+        <div class="btns">
+          <a class="btn solid" href="#contact">Get in touch</a>
+          <a class="btn ghost" href="#self-check">Try the free self-check</a>
+        </div>
+      </div>
+      <figure class="glass" style="margin:0">
+        <picture><source media="(max-width:600px)" srcset="assets/trust-map-sample-phone.webp" width="760" height="955"><img src="assets/trust-map-sample.webp" width="1600" height="962" alt="A trust map: vendors and outside identity providers on the left hold keys, the trust anchors they sign for sit in the middle with their algorithm and expiry, and the apps and users that trust each anchor are on the right."></picture>
+        <figcaption>Part of a trust map from a readiness review, drawn from sample data.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<style>
+.why-grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,6vw,96px);align-items:start}
+.why p{font-size:17px;max-width:38em}
+.why h2{margin-bottom:24px}
+.ladder{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ladder li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ladder i{width:14px;height:14px;border-radius:50%;margin-top:5px}
+.ladder b{color:var(--ink);font-weight:600}
+.ladder span{grid-column:2;color:var(--muted);font-size:15px}
+.ladder-note{font-size:14px;color:var(--muted);margin-top:14px}
+.ladder-title{font-family:var(--serif);font-size:24px;color:var(--ink);margin:0 0 14px}
+@media (max-width:860px){.why-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band why" aria-labelledby="why-h">
+  <div class="wrap why-grid">
+    <div>
+      <h2 id="why-h">Every app that trusts your identity provider is trusting a key.</h2>
+      <p>On December 2, 2026, the NSA told owners and operators of national security systems to speed up their move to post-quantum cryptography, and the first step it describes is an inventory. On December 15, <a href="https://developer.okta.com/blog/2026/12/15/post-quantum-identity/" rel="noopener">Okta's developer blog</a> gave identity teams the same starting point: list your SAML apps and their certificates, and check what your OIDC issuers sign with. A day later, Okta <a href="https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/" rel="noopener">published its roadmap</a>: RSA-3072 or larger for token and assertion signing in the second quarter of 2027, post-quantum token signing in the second half, and no post-quantum standard yet for SAML.</p>
+      <p>Most identity teams have never looked at these keys as cryptography. They're the SAML certificates someone renews every few years and the token keys the identity provider rotates in the background. Nobody owns the full list, and the people who could build it are busy keeping sign-in running.</p>
+      <p>That list, with what depends on each key and what to do about it, is what a GlassVault review hands you.</p>
+    </div>
+    <div>
+      <h3 class="ladder-title">How keys are labeled</h3>
+      <ul class="ladder">
+        <li><i style="background:var(--replace)"></i><b>Replace now</b><span>Weak whatever your post-quantum plans are, such as RSA below 2048 bits</span></li>
+        <li><i style="background:var(--plan)"></i><b>Needs a plan</b><span>RSA below 3072 bits, or a curve the NSA's inventory step flags, such as P-256</span></li>
+        <li><i style="background:var(--interim)"></i><b>Interim</b><span>RSA-3072 or larger, P-384 or P-521: fine for now, still not post-quantum</span></li>
+        <li><i style="background:var(--pq)"></i><b>Post-quantum</b><span>A NIST post-quantum algorithm such as ML-DSA</span></li>
+      </ul>
+      <p class="ladder-note">Planning labels from a public reading of the NSA advisory. They don't claim any algorithm has been broken.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.fw{border-top:1px solid var(--line)}
+.fw-head{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(24px,6vw,96px);align-items:end;margin-bottom:clamp(32px,4vw,56px)}
+.fw-head p{font-size:17px;margin:0}
+.lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,56px);background:var(--white);border:1.5px solid var(--ink);border-radius:20px;padding:clamp(24px,4vw,48px)}
+.lead h3{font-size:clamp(28px,3.4vw,38px);line-height:1.08;margin-bottom:16px}
+.lead p{font-size:16.5px}
+.lead ul{margin:0 0 4px;padding-left:20px}
+.lead li{margin-bottom:8px}
+.facts{margin:0;display:grid;gap:18px;align-content:start;border-left:1px solid var(--line);padding-left:clamp(20px,3vw,36px)}
+.facts dt{font-size:13.5px;color:var(--muted)}
+.facts dd{margin:2px 0 0;color:var(--ink);font-size:19px;line-height:1.25;font-family:var(--serif)}
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:clamp(28px,3vw,40px)}
+.more article{border-top:3px solid var(--ink);padding-top:20px}
+.more h3{font-size:28px;line-height:1.1;margin-bottom:12px}
+.more p{margin-bottom:.8em}
+.small{font-size:14.5px;color:var(--muted)}
+.founding{margin-top:clamp(28px,3vw,40px);background:#eef1fd;border-radius:14px;padding:18px 22px;color:var(--ink)}
+.founding p{margin:0}
+@media (max-width:860px){.fw-head,.lead,.more{grid-template-columns:minmax(0,1fr)}.facts{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:20px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+</style>
+<section class="band fw" id="fieldwork" aria-labelledby="fw-h">
+  <div class="wrap">
+    <div class="fw-head">
+      <h2 id="fw-h">Fieldwork</h2>
+      <p>Reviews of your identity platform, done with read-only access at a fixed fee. You know the scope and the cost before anything starts, and neither grows.</p>
+    </div>
+
+    <div class="lead">
+      <div>
+        <h3>Identity Crypto Readiness Review</h3>
+        <p>Every signing key and certificate in your Okta and Entra ID tenants: where it lives, what it's signed with, when it expires, and what trusts it. Token signing, SAML federation, passkeys and certificate-based sign-in, and the keys your apps and service accounts use.</p>
+        <p>You get:</p>
+        <ul>
+          <li>The full inventory, and a trust map that shows what depends on each key</li>
+          <li>Findings ranked by blast radius, so you know what to deal with first</li>
+          <li>Which fixes you can make now, and which wait on Okta, Microsoft or an app vendor</li>
+          <li>A plan for the gap until post-quantum signing arrives</li>
+          <li>A one-page summary for your CISO and a readout with your team</li>
+        </ul>
+      </div>
+      <dl class="facts">
+        <div><dt>Timeline</dt><dd>Three to four weeks</dd></div>
+        <div><dt>Your team's time</dt><dd>About two hours</dd></div>
+        <div><dt>Access</dt><dd>Read-only</dd></div>
+        <div><dt>Price</dt><dd>Fixed fee</dd></div>
+      </dl>
+    </div>
+
+    <div class="more">
+      <article>
+        <h3>Admin and Recovery Hardening Review</h3>
+        <p>Attackers increasingly skip the phishing email and call the help desk instead, or talk a user through a password reset while it happens. This review checks admin access, recovery and enrollment, help desk permissions and authentication policy against how those takeover campaigns actually work.</p>
+        <p class="small">Read-only, fixed fee. Pair it with the readiness review as one Identity Platform Review.</p>
+      </article>
+      <article>
+        <h3>Reservation design partnership</h3>
+        <p>For teams building time-aware access. A fixed-scope engagement that fits <a href="#reservation">Reservation</a> to your own signals and tools, and ends with a design your architects can pilot.</p>
+        <p class="small">Scoped per partner, under NDA.</p>
+      </article>
+    </div>
+
+    <div class="founding"><p><b>Two founding reviews</b> are open at a reduced fee for work starting by February 28, 2027. Founding clients act as a reference, named or anonymized, and join a 30-minute feedback call.</p></div>
+  </div>
+</section>
+
+<style>
+.rules{background:var(--ink);color:#d4d9e4}
+.rules h2{color:var(--white);margin-bottom:clamp(28px,4vw,48px);max-width:16em}
+.rules ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,5vw,72px)}
+.rules li{border-top:1px solid rgba(255,255,255,.2);padding:20px 0 22px;font-size:17px}
+.rules b{display:block;color:var(--white);font-family:var(--serif);font-weight:400;font-size:23px;margin-bottom:4px}
+@media (max-width:760px){.rules ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band rules" aria-labelledby="rules-h">
+  <div class="wrap">
+    <h2 id="rules-h">The rules every engagement runs on</h2>
+    <ul>
+      <li><b>Read-only, always.</b>Access comes through an API app your team creates, scopes and can revoke at any time. Nothing in your tenant gets changed.</li>
+      <li><b>No passwords, no secrets.</b>I never ask for a password, and the tools never collect secrets, private keys or password hashes.</li>
+      <li><b>Your data stays yours.</b>Nothing from your environment goes into an AI tool unless you approve it in writing, and everything collected is deleted within 30 days of the readout. The one thing I may keep, if your statement of work allows it, is each third-party app's name and whether it can follow a key change on its own, with nothing that identifies you.</li>
+      <li><b>Nothing to sell you.</b>GlassVault has no reseller agreements and no product to push, so the recommendations follow your environment.</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.research h2{margin-bottom:clamp(28px,4vw,48px)}
+.r-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
+.r-grid h3{font-size:clamp(28px,3.2vw,36px);line-height:1.08;margin-bottom:14px}
+.term{background:#0f1420;border-radius:14px;overflow:hidden;margin:20px 0 16px;box-shadow:0 20px 40px -24px rgba(15,20,32,.7)}
+.term-bar{background:#1b2232;padding:9px 14px;display:flex;gap:7px;align-items:center}
+.term-bar i{width:11px;height:11px;border-radius:50%}
+.term pre{margin:0;padding:16px 18px 18px;color:#c9d1e0;font:13px/1.55 var(--mono);overflow-x:auto;white-space:pre}
+.t-cmd{color:#7fe3d2}.t-w{color:#fff;font-weight:700}.t-r{color:#ff7b7b;font-weight:700}.t-o{color:#ffad5c;font-weight:700}
+.status{display:inline-block;font-size:14px;color:var(--ink);background:#eef1fd;border-radius:999px;padding:6px 14px}
+.comps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.comps div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.comps b{display:block;font-family:var(--serif);font-weight:400;font-size:22px;color:var(--ink)}
+.comps span{font-size:14px;color:var(--muted)}
+@media (max-width:860px){.r-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.comps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band research" id="research" aria-labelledby="r-h">
+  <div class="wrap">
+    <h2 id="r-h">Research</h2>
+    <div class="r-grid">
+      <div id="self-check">
+        <h3>The free self-check</h3>
+        <p>A command-line tool that reads what your Okta org or Entra tenant publishes about its signing keys and labels each one. It needs no credentials and no sign-up, and the results stay on your machine.</p>
+        <div class="term" role="img" aria-label="Terminal output from the self-check on sample data: none of 7 published signing keys is post-quantum yet; one needs replacing now and six need a plan.">
+          <div class="term-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+<pre><span class="t-cmd">$ gv-selfcheck --okta acme.okta.com</span>
+
+<span class="t-w">None of the 7 published signing keys is post-quantum yet.</span>
+
+  <span class="t-r">REPLACE NOW</span>  RSA-1024
+    SAML app legacyhr on acme.okta.com
+    RSA-1024 is below 2048 bits
+
+  <span class="t-o">NEEDS A PLAN</span>  RSA-2048 (RS256) · 2 keys
+    OIDC issuer https://acme.okta.com
+    Who rotates it: Okta, automatically</pre>
+        </div>
+        <p class="small">Sample output from made-up data.</p>
+        <p><span class="status">Open source, coming January 2027</span></p>
+      </div>
+      <div id="reservation">
+        <h3>Reservation</h3>
+        <p>A vendor-neutral model for time-based trust, for human and AI agent identities. It reads the signals your identity stack already collects, scores how far each identity should be trusted right now, and recommends how long that trust should last. Your own tools decide what to enforce.</p>
+        <div class="comps">
+          <div><b>Decay</b><span>Trust over time</span></div>
+          <div><b>Presence</b><span>Where and how often</span></div>
+          <div><b>Trajectory</b><span>Which way it's moving</span></div>
+        </div>
+        <p>Most access today stays open until someone remembers to close it. Reservation gives every grant of trust an end point. The full design is shared with design partners under NDA.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.writing{border-top:1px solid var(--line)}
+.w-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,6vw,96px)}
+.posts{display:grid;gap:clamp(28px,3vw,40px)}
+.post{display:block;text-decoration:none;color:inherit;border-top:3px solid var(--ink);padding-top:20px}
+.post h3{font-size:clamp(26px,3vw,34px);line-height:1.1;margin-bottom:10px}
+.post p{margin:0 0 10px;font-size:17px;max-width:36em}
+.post .date{font-size:14.5px;color:var(--muted)}
+.post .go{color:var(--blue);font-weight:600;font-size:15.5px}
+.post:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+@media (max-width:860px){.w-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band writing" id="writing" aria-labelledby="w-h">
+  <div class="wrap w-grid">
+    <h2 id="w-h">Writing</h2>
+    <div class="posts">
+    <a class="post" href="writing/where-signing-keys-live.html">
+      <h3>Where your signing keys live, and why Okta just told you to find them</h3>
+      <p>A map of the keys behind every sign-in in Okta and Entra ID, who rotates each one, and what to do about them this quarter.</p>
+      <p class="date">December 21, 2026</p>
+      <span class="go">Read the article</span>
+    </a>
+    <a class="post" href="writing/vendor-questions.html">
+      <h3>Four questions for your SaaS vendors before your signing keys change</h3>
+      <p>A free, printable handout: which apps will pick up a new signing key on their own, and which will need a ticket, a maintenance window or a migration.</p>
+      <p class="date">December 21, 2026</p>
+      <span class="go">Get the handout</span>
+    </a>
+    </div>
+  </div>
+</section>
+
+<style>
+.about{border-top:1px solid var(--line)}
+.a-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,6vw,96px)}
+.about p{font-size:17.5px;max-width:36em}
+.about h2{margin-bottom:8px}
+.role{color:var(--muted);font-size:15px}
+@media (max-width:860px){.a-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band about" id="about" aria-labelledby="a-h">
+  <div class="wrap a-grid">
+    <div>
+      <h2 id="a-h">John Daniel</h2>
+      <p class="role">Founder, GlassVault Security</p>
+    </div>
+    <div>
+      <p>I've spent more than eight years in enterprise IT and identity, starting on the help desk and working my way up to Okta and Entra ID engineering, at companies including Epic Games and Commonwealth Financial Network.</p>
+      <p>Most of the identity teams I've worked beside already own good tools. What they're short on is the time to sit with them and ask what their platform is actually trusting. GlassVault is where I do that work, for one client at a time, and where the research comes from.</p>
+      <p>I write about identity signing keys and post-quantum planning here and on <a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a>.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{background:var(--blue);color:var(--on-blue)}
+.contact h2{color:var(--white);margin-bottom:20px;max-width:14em}
+.c-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:end}
+.contact p{font-size:18px;max-width:34em}
+.email{font-family:var(--serif);font-size:clamp(26px,3.4vw,40px);color:var(--white);text-decoration:none;border-bottom:2px solid rgba(255,255,255,.5);overflow-wrap:anywhere}
+.email:hover{border-bottom-color:var(--white)}
+footer{background:var(--blue);color:var(--on-blue);padding:0 max(5vw,16px) clamp(24px,3vw,36px);font-size:14px}
+footer .wrap{border-top:1px solid rgba(255,255,255,.3);padding-top:22px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+footer p{margin:0}
+footer a{color:var(--white)}
+footer .wordmark{max-width:1240px;margin-left:auto;margin-right:auto}
+.wordmark{display:block;width:100%;height:auto;margin-top:clamp(36px,6vw,72px);overflow:visible}
+.wordmark text{font-family:var(--serif);font-size:1000px;fill:var(--white)}
+@media (max-width:860px){.c-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band contact" id="contact" aria-labelledby="c-h">
+  <div class="wrap c-grid">
+    <div>
+      <h2 id="c-h">Start with a 20-minute call.</h2>
+      <p>Tell me which identity provider you run and roughly how many apps sign in through it. If a review fits, you'll have the scope and fixed fee in writing within a few days.</p>
+    </div>
+    <div>
+      <a class="email" href="mailto:hello@glassvaultsec.net">hello@glassvaultsec.net</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <p>© 2026 GlassVault Security</p>
+    <p>Independent identity security for Okta and Microsoft Entra ID</p>
+    <p>This site uses no cookies, analytics or tracking.</p>
+  </div>
+  <svg class="wordmark" viewBox="0 -790 4381 806" aria-hidden="true" focusable="false"><text x="0" y="0" textLength="4381" lengthAdjust="spacingAndGlyphs">GlassVault</text></svg>
+</footer>
+
+</body>
+</html>
