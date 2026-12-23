@@ -299,18 +299,20 @@ nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
 .about p{font-size:17.5px;max-width:36em}
 .about h2{margin-bottom:8px}
 .role{color:var(--muted);font-size:15px}
-@media (max-width:860px){.a-grid{grid-template-columns:minmax(0,1fr)}}
+.portrait{display:block;width:100%;max-width:300px;height:auto;border-radius:14px;margin:0 0 22px;background:var(--line)}
+@media (max-width:860px){.a-grid{grid-template-columns:minmax(0,1fr)}.portrait{max-width:220px}}
 </style>
 <section class="band about" id="about" aria-labelledby="a-h">
   <div class="wrap a-grid">
     <div>
+      <img class="portrait" src="assets/john-daniel.webp" alt="John Daniel" width="640" height="800" loading="lazy" decoding="async">
       <h2 id="a-h">John Daniel</h2>
       <p class="role">Founder, GlassVault Security</p>
     </div>
     <div>
       <p>I've spent more than eight years in enterprise IT and identity, starting on the help desk and working my way up to Okta and Entra ID engineering, at companies including Epic Games and Commonwealth Financial Network.</p>
       <p>Most of the identity teams I've worked beside already own good tools. What they're short on is the time to sit with them and ask what their platform is actually trusting. GlassVault is where I do that work, for one client at a time, and where the research comes from.</p>
-      <p>I write about identity signing keys and post-quantum planning here and on <a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a>.</p>
+      <p>I write about identity signing keys and post-quantum planning here and on <a href="https://www.linkedin.com/in/glassvault/" rel="noopener">LinkedIn</a>.</p>
     </div>
   </div>
 </section>
