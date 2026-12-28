@@ -75,7 +75,7 @@ nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
         <p class="lede">GlassVault Security is an independent identity-security practice for teams running Okta and Microsoft Entra ID. I map the signing keys and certificates every sign-in depends on, show what trusts each one, and help you decide what to change first.</p>
         <div class="btns">
           <a class="btn solid" href="#contact">Get in touch</a>
-          <a class="btn ghost" href="#self-check">Try the free self-check</a>
+          <a class="btn ghost" href="self-check.html">Try the free self-check</a>
         </div>
       </div>
       <figure class="glass" style="margin:0">
@@ -215,6 +215,7 @@ nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
 .term-bar i{width:11px;height:11px;border-radius:50%}
 .term pre{margin:0;padding:16px 18px 18px;color:#c9d1e0;font:13px/1.55 var(--mono);overflow-x:auto;white-space:pre}
 .t-cmd{color:#7fe3d2}.t-w{color:#fff;font-weight:700}.t-r{color:#ff7b7b;font-weight:700}.t-o{color:#ffad5c;font-weight:700}
+.sc-go{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:999px;background:var(--blue);color:var(--white);font-weight:600;font-size:15.5px;text-decoration:none}
 .status{display:inline-block;font-size:14px;color:var(--ink);background:#eef1fd;border-radius:999px;padding:6px 14px}
 .comps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
 .comps div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -229,7 +230,7 @@ nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
     <div class="r-grid">
       <div id="self-check">
         <h3>The free self-check</h3>
-        <p>A command-line tool that reads what your Okta org or Entra tenant publishes about its signing keys and labels each one. It needs no credentials and no sign-up, and the results stay on your machine.</p>
+        <p>Enter your Okta domain or Entra tenant to see what it publishes about its signing keys, with each key labeled. It runs in your browser with no credentials and no sign-up, and nothing is sent to GlassVault.</p>
         <div class="term" role="img" aria-label="Terminal output from the self-check on sample data: none of 7 published signing keys is post-quantum yet; one needs replacing now and six need a plan.">
           <div class="term-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
 <pre><span class="t-cmd">$ gv-selfcheck --okta acme.okta.com</span>
@@ -244,8 +245,9 @@ nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
     OIDC issuer https://acme.okta.com
     Who rotates it: Okta, automatically</pre>
         </div>
-        <p class="small">Sample output from made-up data.</p>
-        <p><span class="status">Open source, coming January 2027</span></p>
+        <p class="small">Sample output from the command-line version, using made-up data.</p>
+        <p><a class="sc-go" href="self-check.html">Run the self-check</a></p>
+        <p><span class="status">Command-line version: open source, coming January 2027</span></p>
       </div>
       <div id="reservation">
         <h3>Reservation</h3>

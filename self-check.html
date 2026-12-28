@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signing key self-check | GlassVault Security</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="See what your Okta org or Entra ID tenant publishes about its signing keys, and which ones need a post-quantum plan. Free, in your browser, with no sign-in.">
+<link rel="canonical" href="https://glassvaultsec.net/self-check.html">
+<meta property="og:title" content="Signing key self-check">
+<meta property="og:description" content="See what your Okta org or Entra ID tenant publishes about its signing keys, and which ones need a plan.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://glassvaultsec.net/self-check.html">
+<meta property="og:image" content="https://glassvaultsec.net/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<!-- gv-selfcheck web, GlassVault Security, MIT license. No third-party code, cookies or analytics. -->
+<style>
+@font-face{font-family:"Canela Web";src:url("fonts/Canela-Regular-Web.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/Inter-Variable.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{color-scheme:light;
+--bg:light-dark(#fff,#0c0f16);--ink:light-dark(#121826,#eef1f7);--body:light-dark(#3f4756,#c4cad7);--muted:light-dark(#5f6779,#949cad);
+--line:light-dark(#d6dae3,#262c3a);--soft:light-dark(#f3f5fa,#141924);--card:light-dark(#fff,#10141d);
+--blue:light-dark(#2747e8,#93a6ff);--btn:light-dark(#2747e8,#3a58f0);
+--g-replace:light-dark(#c42b2b,#f2625d);--g-plan:light-dark(#e07f22,#f5a24f);--g-unknown:light-dark(#8a91a0,#9aa1b0);--g-interim:light-dark(#2f5ae8,#7f98ff);--g-pq:light-dark(#0f9d94,#2fc5b9);
+--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--serif:"Canela Web",Canela,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--body);font:16px/1.55 var(--sans);overflow-x:clip}
+main{max-width:960px;margin:0 auto;padding:40px 20px 64px}
+h1{font:400 clamp(34px,6vw,48px)/1.06 var(--serif);color:var(--ink);margin:0 0 12px}
+h2{font:400 26px/1.2 var(--serif);color:var(--ink);margin:44px 0 14px}
+h3{font:600 16px/1.35 var(--sans);color:var(--ink);margin:0 0 4px}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gv-top{background:#2747e8;padding:20px max(5vw,16px)}
+.gv-top nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
+.gv-top a{color:#fff;text-decoration:none}
+.gv-top :focus-visible{outline-color:#f08c2e}
+.gv-mark{font:400 28px/1.6 var(--serif);margin-right:auto}
+.gv-top ul{display:flex;gap:4px 24px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.gv-top ul a{font-size:15px;padding:10px 0;display:inline-block}
+.gv-top ul a:hover{text-decoration:underline;text-underline-offset:4px}
+</style>
+<div class="gv-top">
+  <nav aria-label="Main">
+    <a class="gv-mark" href="index.html">GlassVault</a>
+    <ul>
+      <li><a href="index.html#fieldwork">Fieldwork</a></li>
+      <li><a href="index.html#research">Research</a></li>
+      <li><a href="index.html#writing">Writing</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+</div>
+<main>
+
+<style>
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:600;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 26px;max-width:68ch}
+</style>
+<header>
+  <h1>Signing key self-check</h1>
+  <p class="sub">See what your Okta org or Entra ID tenant publishes about its signing keys, and how each key stands against the NSA's December 2026 post-quantum guidance. Public endpoints only. No sign-in, no credentials.</p>
+</header>
+
+<style>
+.tool{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.tabs button{min-height:44px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{display:block;font-weight:600;color:var(--ink);font-size:14px;margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],textarea{flex:1 1 260px;font:16px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;min-height:46px}
+textarea{display:block;width:100%;font:14px/1.45 var(--mono);min-height:120px;resize:vertical;margin:0 0 10px}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--btn);background:var(--btn);color:#fff;font-weight:600}
+.btn:disabled{opacity:.6;cursor:progress}
+.ghost{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500}
+.file{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px dashed var(--line);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+.err{color:var(--g-replace);font-size:14px;font-weight:600;margin:8px 0 0}
+.err:empty{display:none}
+.quiet{font-size:14px;color:var(--muted);margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.link{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-size:inherit}
+</style>
+<section class="tool" aria-label="Run a check">
+  <div class="tabs" role="tablist" id="tabs">
+    <button type="button" role="tab" data-mode="okta" aria-selected="true">Okta org</button>
+    <button type="button" role="tab" data-mode="entra" aria-selected="false">Entra ID tenant</button>
+    <button type="button" role="tab" data-mode="issuer" aria-selected="false">OIDC issuer</button>
+    <button type="button" role="tab" data-mode="saml" aria-selected="false">SAML metadata URL</button>
+    <button type="button" role="tab" data-mode="paste" aria-selected="false">Paste or upload</button>
+  </div>
+  <form id="form" novalidate>
+    <div id="url-pane">
+      <label class="lbl" for="target" id="target-label">Okta org domain</label>
+      <div class="row">
+        <input type="text" id="target" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" placeholder="acme.okta.com">
+        <button class="btn" type="submit" id="run">Run check</button>
+      </div>
+      <p class="hint" id="target-hint">Checks the org authorization server and the default custom authorization server.</p>
+    </div>
+    <div id="paste-pane" hidden>
+      <label class="lbl" for="paste">A key set, discovery document, SAML metadata, or certificate</label>
+      <textarea id="paste" spellcheck="false" placeholder="Paste JSON from a /v1/keys or /.well-known/openid-configuration URL, SAML metadata XML, or a PEM certificate"></textarea>
+      <div class="row">
+        <button class="btn" type="submit" id="run-paste">Read it</button>
+        <label class="file">Or choose a file<input type="file" id="paste-file" accept=".json,.xml,.pem,.cer,.crt,.der,.txt,application/json,text/xml,application/xml"></label>
+      </div>
+    </div>
+    <p class="err" id="form-err" role="alert"></p>
+  </form>
+  <p class="quiet">Your browser reads the endpoints itself, with plain GET requests and no cookies. Nothing is sent to GlassVault. <button type="button" class="link" id="show-sample">Show the sample report</button></p>
+</section>
+
+<style>
+.pending{margin-top:28px;border:1px solid var(--g-plan);border-radius:14px;padding:20px;background:var(--card)}
+.pending h2{margin:0 0 6px;font-size:24px}
+.pending>p{margin:0 0 16px;max-width:70ch}
+.pend{border-top:1px solid var(--line);padding:16px 0 6px}
+.pend .url{font:13px/1.5 var(--mono);overflow-wrap:anywhere;margin:2px 0 8px}
+.pend .hint{margin:0 0 10px}
+</style>
+<section class="pending" id="pending" hidden aria-labelledby="pending-h">
+  <h2 id="pending-h">Your browser couldn't read some endpoints</h2>
+  <p>Many identity providers don't let other web pages read these addresses, so the browser stops the request. You can still check them. Open each link, select all, copy, and paste it below. You can also save the page and choose the file.</p>
+  <div id="pend-list"></div>
+</section>
+
+<style>
+.report{margin-top:36px}
+.rhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin:0 0 16px}
+.rhead h2{margin:0;overflow-wrap:anywhere}
+.rmeta{font-size:14px;color:var(--muted);margin:4px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-right:6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.hero{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--soft)}
+.headline{font:600 22px/1.3 var(--sans);color:var(--ink);margin:0 0 18px}
+.bar{display:flex;gap:2px;height:14px;margin:0 0 14px}
+.bar span{display:block;height:100%;min-width:6px}
+.bar span:first-child{border-radius:4px 0 0 4px}.bar span:last-child{border-radius:0 4px 4px 0}.bar span:only-child{border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--ink)}
+.legend li{display:flex;align-items:center;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.g-replace{background:var(--g-replace)}.g-plan{background:var(--g-plan)}.g-unknown{background:var(--g-unknown)}.g-interim{background:var(--g-interim)}.g-pq{background:var(--g-pq)}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0}
+.cards{display:grid;gap:12px;margin-top:14px}
+.card{border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:16px 18px;background:var(--card)}
+.b-replace{border-left-color:var(--g-replace)}.b-plan{border-left-color:var(--g-plan)}.b-unknown{border-left-color:var(--g-unknown)}.b-interim{border-left-color:var(--g-interim)}.b-pq{border-left-color:var(--g-pq)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 8px}
+.key{font-weight:600;color:var(--ink);font-size:16px}
+.src{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.obj{color:var(--ink);margin:2px 0 10px;overflow-wrap:anywhere}
+.reason{margin:0 0 10px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 20px;margin:0;font-size:14px}
+dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+dd{margin:2px 0 0;color:var(--ink);overflow-wrap:anywhere}
+.mono{font-family:var(--mono);font-size:12.5px}
+.warn{color:var(--ink);font-weight:600}
+.notes{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.gaps{border:1px dashed var(--line);border-radius:10px;padding:14px 18px;font-size:14px}
+.copybox{margin-top:12px}
+.copybox textarea{min-height:160px}
+</style>
+<section class="report" id="report" hidden aria-labelledby="rname">
+  <div class="rhead">
+    <div>
+      <h2 id="rname"></h2>
+      <p class="rmeta" id="rmeta"></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" id="copy-json">Copy JSON</button>
+      <button type="button" class="ghost" id="copy-csv">Copy CSV</button>
+      <button type="button" class="ghost" id="dl-json" hidden>Download JSON</button>
+      <button type="button" class="ghost" id="dl-csv" hidden>Download CSV</button>
+      <button type="button" class="ghost" id="clear">Start over</button>
+    </div>
+  </div>
+  <div class="copybox" id="copybox" hidden>
+    <label class="lbl" for="copytext" id="copylabel">Select all and copy</label>
+    <textarea id="copytext" readonly></textarea>
+  </div>
+  <p class="hint" id="copied" role="status"></p>
+  <div class="hero">
+    <p class="headline" id="headline"></p>
+    <div class="bar" id="bar" role="img"></div>
+    <ul class="legend" id="legend"></ul>
+    <p class="note">Labels are for planning. They follow a public reading of the NSA advisory and don't claim that any algorithm has been broken.</p>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div id="gaps-wrap" hidden>
+    <h2>Couldn't check</h2>
+    <div class="gaps"><ul class="plain" id="gaps"></ul></div>
+  </div>
+</section>
+
+<style>
+ul.plain,ol{padding-left:22px;margin:0}
+ul.plain li,ol li{margin:0 0 8px}
+.labels{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.labels li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--card)}
+.labels b{color:var(--ink)}
+.labels .dot{transform:translateY(1px)}
+.cta{margin-top:44px;border-top:1px solid var(--line);padding-top:24px}
+.cta p{margin:0 0 10px;max-width:72ch}
+footer{margin-top:28px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+footer p{margin:0 0 6px}
+</style>
+<section aria-labelledby="labels-h">
+  <h2 id="labels-h">What the labels mean</h2>
+  <ul class="labels">
+    <li><span class="dot g-replace"></span><span><b>Replace now:</b> weak whatever your post-quantum plans are. RSA below 2048 bits, DSA, or a SHA-1 or MD5 certificate signature.</span></li>
+    <li><span class="dot g-plan"></span><span><b>Needs a plan:</b> RSA below 3072 bits, or an elliptic curve the NSA's inventory step flags (curves other than P-384 and P-521, and EdDSA).</span></li>
+    <li><span class="dot g-interim"></span><span><b>Interim:</b> RSA-3072 or larger, P-384 or P-521. Acceptable for now, still not post-quantum. NIST's final transition plan (IR 8547) deprecates these after 2030 and disallows them after 2035, the same dates as RSA-2048.</span></li>
+    <li><span class="dot g-pq"></span><span><b>Post-quantum:</b> a NIST post-quantum algorithm such as ML-DSA.</span></li>
+    <li><span class="dot g-unknown"></span><span><b>Check manually:</b> the key type couldn't be read.</span></li>
+  </ul>
+  <p class="note">Expect mostly "Needs a plan" today. Okta and Entra ID typically sign tokens with RSA-2048 keys, and the industry is still waiting on identity providers to support post-quantum signatures. Okta has said that <a href="https://www.okta.com/blog/identity-security/post-quantum-cryptography-readiness/" rel="noopener noreferrer" target="_blank">by the end of 2027</a>, Okta and Auth0 will support post-quantum signatures on the tokens they issue. For Entra ID, ask Microsoft for its date. Each card says who rotates the key, which tells you whether the next move is yours or a question for your vendor.</p>
+</section>
+
+<section aria-labelledby="cant-h">
+  <h2 id="cant-h">What this check can't see</h2>
+  <ul class="plain">
+    <li>Each app's own SAML signing certificate, unless you check that app's metadata URL.</li>
+    <li>Custom authorization servers other than "default". Add them as an OIDC issuer.</li>
+    <li>Keys and certificates your apps use to sign in to Okta or Entra ID, app registration certificates, and federation with other identity providers.</li>
+    <li>Anything inside Active Directory, including AD Certificate Services.</li>
+    <li>Which apps depend on which key. Seeing that takes read-only API access.</li>
+    <li>Whether your sign-in hosts accept hybrid post-quantum TLS.<span data-repo hidden> The command-line version of this tool tests that.</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="start-h">
+  <h2 id="start-h">Where to start</h2>
+  <ol>
+    <li>List every SAML app with its owner and its certificate's expiry date. Check each app's metadata URL here to see the key behind it.</li>
+    <li>Note which algorithm each OIDC issuer signs with. The report shows the issuers you checked.</li>
+    <li>On one SAML-only app, practice a certificate rotation and time it, so you know how long the real thing takes.</li>
+    <li>Ask your identity provider and your biggest app vendors when they'll support post-quantum signatures.</li>
+  </ol>
+  <p class="note">Okta's developer blog suggests similar first steps in <a href="https://developer.okta.com/blog/2026/12/15/post-quantum-identity/" rel="noopener noreferrer" target="_blank">its December 15, 2026 post on post-quantum identity</a>.</p>
+</section>
+
+<section class="cta">
+  <p><b>Want the whole picture?</b> GlassVault Security runs a fixed-fee, read-only review that maps every signing key and certificate in Okta and Entra ID, shows what depends on each one, and ranks what to replace first.</p>
+  <p><a href="index.html#fieldwork">See what a review covers</a> or <a href="index.html#contact">get in touch</a>.</p>
+</section>
+
+<footer>
+  <p id="checked-line"></p>
+  <p>Everything on this page runs in your browser. It only sends GET requests to the endpoints you check, over https, with no credentials or cookies.</p>
+  <p>gv-selfcheck web <span id="ver"></span> · MIT license<span data-repo hidden> · <a href="https://github.com/glassvaultsec/gv-selfcheck" rel="noopener noreferrer" target="_blank">Command-line version</a></span></p>
+</footer>
+</main>
+
+<script type="application/json" id="sample-data">{"asOf":"2026-12-20T12:00:00Z","name":"Acme Corp (sample data)","okta":"acme.okta.com","entra":"acme.onmicrosoft.com","saml":["https://acme.okta.com/app/salesforce/exk1sf/sso/saml/metadata","https://acme.okta.com/app/legacyhr/exk1hr/sso/saml/metadata"],"docs":{"https://acme.okta.com/.well-known/openid-configuration":{"issuer":"https://acme.okta.com","jwks_uri":"https://acme.okta.com/oauth2/v1/keys","id_token_signing_alg_values_supported":["RS256"]},"https://acme.okta.com/oauth2/v1/keys":{"keys":[{"kty":"RSA","alg":"RS256","kid":"a1Okta-current","use":"sig","e":"AQAB","n":"r2D5Yt4wlUBAagnatmwfICnMlWXJTq7ewhEHRSAqqPYOjuphncPi8h6BkTsnEuMjnzDUjjKcQ8fXWgXNUfY9_El8wLC-xrSm-UFHNY5bkj1J0hjW8rsV_85TV9BiiW48tGkrLEKEP-LWDElbOvXJrFEWSJHIiZPpv9QT9gPyPwNi3W0H-HnZxBxZAUfSM77Mp3atM3jdCgsk2ZBmtHyRfhwTzvcW2EP9A-RqjX9KuUbqU-21ghI4MytyLVWIlVz9mjwKP85H_OBhPJx1kZl9pfd93hO1SDrpHY_VvsxLSDP2MONj_w6ylhcLVer9HxtUXzdDqngh5qoIv8d4pU9sgw"},{"kty":"RSA","alg":"RS256","kid":"a1Okta-next","use":"sig","e":"AQAB","n":"2jnpkthPbKgd3bFl3Ee5rAhVSGxYXt-XzTm2104UTYntalauPoHEQLh0pMyc-eJj22f5qB4hyW2fhOYrO9THxd-kkhl0Wrfno-c0_ZjzFUKC_sLHahBRYPt8AYPFAUMXVo30L_wD85ck10vV-neS4nEbT2rsDH5aB9aUvcOt-pn2dd_URE9wRVebI5NIUHUUvGVemk12hm3PTjrKLFxxEBqMZDzFZJK6rEDsY2O5akkHKqe2_eIsjjHQpIIf5nMJ1NedVhHTHLkIO6StjfPa0Mnstg07dl_pG_zXQgxQYtiV_3L4USzI-2smtJaXw-9W90QV4xqAHzicA9oEJSWnew"}]},"https://acme.okta.com/oauth2/default/.well-known/openid-configuration":{"issuer":"https://acme.okta.com/oauth2/default","jwks_uri":"https://acme.okta.com/oauth2/default/v1/keys","id_token_signing_alg_values_supported":["RS256","ES256"]},"https://acme.okta.com/oauth2/default/v1/keys":{"keys":[{"kty":"EC","alg":"ES256","kid":"payments-es256","use":"sig","crv":"P-256","x":"Hai1_shnNYprOIkh4HtL4X06s8Zfx7RK4_fiMnLYZNE","y":"O7Sg7AWaVc-sfCeGStdutxnYypkdCV4e1slD5yhDbw4"}]},"https://login.microsoftonline.com/acme.onmicrosoft.com/v2.0/.well-known/openid-configuration":{"issuer":"https://login.microsoftonline.com/acme.onmicrosoft.com/v2.0","jwks_uri":"https://login.microsoftonline.com/acme.onmicrosoft.com/discovery/v2.0/keys","id_token_signing_alg_values_supported":["RS256"]},"https://login.microsoftonline.com/acme.onmicrosoft.com/discovery/v2.0/keys":{"keys":[{"kty":"RSA","alg":"RS256","kid":"nOo3ZDrODXEK1jKWhXslHR_KXEg","use":"sig","e":"AQAB","n":"1YBdxXIxxuTeW7Dvvth5QN8b_kI2bQGx5Gl7Ddd1Ot1r54VmdctRfumfCxkos_Qy3Ok_XD_3flJXcxSEY9NSzyDFCARZO6lirERT9OsvWnSPzSc2i3zaCYtZnN0PiZ8a_RMXZQLXLnWlTRY85odA6nKWJxz4kiwL9_IE1E2VWqr4FHpoNtfK-EOD-I_QFoEJ4oGYahbN7bLFlVcSU5cmE0qh93HP93RY60QxGjX8lPZhkKPXpPbKkgd3SiA4PNt3wD6IJpZc1WnlpERhX2U-PWBYYAMdy-nuwr_Jv2eS6rY7LWbSIlGn_39kymnTaqJvIdEBsntnSCu3EmiCDCFSYw","x5c":["MIIC5jCCAc6gAwIBAgIUWaT7N9i/MkqpmUcF1G1K2QzcnkwwDQYJKoZIhvcNAQELBQAwLTErMCkGA1UEAwwiYWNjb3VudHMuYWNjZXNzY29udHJvbC53aW5kb3dzLm5ldDAeFw0yNjA2MDMxMjAwMDBaFw0zMTAxMjgxMjAwMDBaMC0xKzApBgNVBAMMImFjY291bnRzLmFjY2Vzc2NvbnRyb2wud2luZG93cy5uZXQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDVgF3FcjHG5N5bsO++2HlA3xv+QjZtAbHkaXsN13U63WvnhWZ1y1F+6Z8LGSiz9DLc6T9cP/d+UldzFIRj01LPIMUIBFk7qWKsRFP06y9adI/NJzaLfNoJi1mc3Q+Jnxr9ExdlAtcudaVNFjzmh0DqcpYnHPiSLAv38gTUTZVaqvgUemg218r4Q4P4j9AWgQnigZhqFs3tssWVVxJTlyYTSqH3cc/3dFjrRDEaNfyU9mGQo9ek9sqSB3dKIDg823fAPogmllzVaeWkRGFfZT49YFhgAx3L6e7Cv8m/Z5LqtjstZtIiUaf/f2TKadNqom8h0QGye2dIK7cSaIIMIVJjAgMBAAEwDQYJKoZIhvcNAQELBQADggEBAM/BJCB7+A9CH1CdachQSXF9gdI/AisLcMr0FNGatE2n5xRNqL1uiHKRxS4TKKAIqT4D5WcTXa5U1P6mZEiuJPDqG5aAnV0ndeeSM+UYaHFIA1uhR2uw0wQOOAwsO8aM24mWdKC4SZV6v5UiE155lfrT/X7gYcJOjOjrHjjWeEtXsh11iAJIrnFlneFLc84hWmsoEatdfeRhxrR7wiuC9g5WZQENk20TsCOC/N3DCImFheg6o5f+1izLD5rAmRJt7hEQdMtBU3PwIrX8QW/9VWtm+XL6XK19YSf0iXGr48q0d9gb9gldxHFZkmz+jKe/x5QaOvJL4tXuOBWQaD84mjo="]},{"kty":"RSA","alg":"RS256","kid":"bW8ZcMjBCnJZS-ibX5UQDNStvx4","use":"sig","e":"AQAB","n":"qjVMP-IeywKGYFK3gYu0bXPRd0FSUjgMmcX1vuWBGwtHb3xr07Lgo2O8zhORaD6a8MgHXh4A_NULsdjF4ZbXblvP-7X2N1wqrTAFm_AkIyUZJNkbLKQvxfmtKWPjQhwO-EmoPVpIfe8mb2g3SUnKs52vX3Ga63hEygFUDvcVHN6Utlc5j-6TLM50uHTphuFjTJtz6rwCta0Ih58UlEeNwqcdZDB236wz0FtZNcWrmFlZJQHEfFWYHL0-SEHXw2uK4Wywr9mpPU4kCY7lkoBJxhMZtuLn4VLcrSnPaiLdbVOCzt-on4CMR43_b_mIJ2FL0QXdKNtxTa2mZEuf0LVcOQ","x5c":["MIIC5jCCAc6gAwIBAgIUBjjhIi5aXM5No0DxMuG9veTIP1kwDQYJKoZIhvcNAQELBQAwLTErMCkGA1UEAwwiYWNjb3VudHMuYWNjZXNzY29udHJvbC53aW5kb3dzLm5ldDAeFw0yNjEwMjExMjAwMDBaFw0zMTA4MTYxMjAwMDBaMC0xKzApBgNVBAMMImFjY291bnRzLmFjY2Vzc2NvbnRyb2wud2luZG93cy5uZXQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCqNUw/4h7LAoZgUreBi7Rtc9F3QVJSOAyZxfW+5YEbC0dvfGvTsuCjY7zOE5FoPprwyAdeHgD81Qux2MXhltduW8/7tfY3XCqtMAWb8CQjJRkk2RsspC/F+a0pY+NCHA74Sag9Wkh97yZvaDdJScqzna9fcZrreETKAVQO9xUc3pS2VzmP7pMsznS4dOmG4WNMm3PqvAK1rQiHnxSUR43Cpx1kMHbfrDPQW1k1xauYWVklAcR8VZgcvT5IQdfDa4rhbLCv2ak9TiQJjuWSgEnGExm24ufhUtytKc9qIt1tU4LO36ifgIxHjf9v+YgnYUvRBd0o23FNraZkS5/QtVw5AgMBAAEwDQYJKoZIhvcNAQELBQADggEBAAi0/ujWW0UNkkvplYaSfRA5PzFGx8sHyD0BPTBQknfbxdaLpo6cm4yfHJmrC6YFKUM+alUo2Dc8SVz6fXqHfkSPvIT/JXd+lY+0hn+BNGmBsppp6k6TocEurdZ2zAKQEuIn2DEsw4alGu31SMHTHJyydCOOkXbMsEqGUC8+GUeYbYNOisaL2sV8Tqgt6AL/DF8pocpo27Xm9D7BW9i0rAQOfA1uN8ueXIUlajnQFcO4k9KUmeKdY2i6lCe9qCIamv0WblAlkaeyPhYoabOEAq8xXMc10dLotmzqC9cqhPmXAr8K1LNzRbaZmda5Smjs05lxcdXKDv7TVGHYVc/KkYo="]}]},"https://login.microsoftonline.com/acme.onmicrosoft.com/federationmetadata/2007-06/federationmetadata.xml":"<?xml version=\"1.0\"?><md:EntityDescriptor xmlns:md=\"urn:oasis:names:tc:SAML:2.0:metadata\" xmlns:ds=\"http://www.w3.org/2000/09/xmldsig#\" entityID=\"https://sts.windows.net/acme.onmicrosoft.com/\"><md:IDPSSODescriptor protocolSupportEnumeration=\"urn:oasis:names:tc:SAML:2.0:protocol\"><md:KeyDescriptor use=\"signing\"><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIC5jCCAc6gAwIBAgIUWaT7N9i/MkqpmUcF1G1K2QzcnkwwDQYJKoZIhvcNAQELBQAwLTErMCkGA1UEAwwiYWNjb3VudHMuYWNjZXNzY29udHJvbC53aW5kb3dzLm5ldDAeFw0yNjA2MDMxMjAwMDBaFw0zMTAxMjgxMjAwMDBaMC0xKzApBgNVBAMMImFjY291bnRzLmFjY2Vzc2NvbnRyb2wud2luZG93cy5uZXQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDVgF3FcjHG5N5bsO++2HlA3xv+QjZtAbHkaXsN13U63WvnhWZ1y1F+6Z8LGSiz9DLc6T9cP/d+UldzFIRj01LPIMUIBFk7qWKsRFP06y9adI/NJzaLfNoJi1mc3Q+Jnxr9ExdlAtcudaVNFjzmh0DqcpYnHPiSLAv38gTUTZVaqvgUemg218r4Q4P4j9AWgQnigZhqFs3tssWVVxJTlyYTSqH3cc/3dFjrRDEaNfyU9mGQo9ek9sqSB3dKIDg823fAPogmllzVaeWkRGFfZT49YFhgAx3L6e7Cv8m/Z5LqtjstZtIiUaf/f2TKadNqom8h0QGye2dIK7cSaIIMIVJjAgMBAAEwDQYJKoZIhvcNAQELBQADggEBAM/BJCB7+A9CH1CdachQSXF9gdI/AisLcMr0FNGatE2n5xRNqL1uiHKRxS4TKKAIqT4D5WcTXa5U1P6mZEiuJPDqG5aAnV0ndeeSM+UYaHFIA1uhR2uw0wQOOAwsO8aM24mWdKC4SZV6v5UiE155lfrT/X7gYcJOjOjrHjjWeEtXsh11iAJIrnFlneFLc84hWmsoEatdfeRhxrR7wiuC9g5WZQENk20TsCOC/N3DCImFheg6o5f+1izLD5rAmRJt7hEQdMtBU3PwIrX8QW/9VWtm+XL6XK19YSf0iXGr48q0d9gb9gldxHFZkmz+jKe/x5QaOvJL4tXuOBWQaD84mjo=<\/ds:X509Certificate><\/ds:X509Data><\/ds:KeyInfo><\/md:KeyDescriptor><md:KeyDescriptor use=\"signing\"><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIC5jCCAc6gAwIBAgIUBjjhIi5aXM5No0DxMuG9veTIP1kwDQYJKoZIhvcNAQELBQAwLTErMCkGA1UEAwwiYWNjb3VudHMuYWNjZXNzY29udHJvbC53aW5kb3dzLm5ldDAeFw0yNjEwMjExMjAwMDBaFw0zMTA4MTYxMjAwMDBaMC0xKzApBgNVBAMMImFjY291bnRzLmFjY2Vzc2NvbnRyb2wud2luZG93cy5uZXQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCqNUw/4h7LAoZgUreBi7Rtc9F3QVJSOAyZxfW+5YEbC0dvfGvTsuCjY7zOE5FoPprwyAdeHgD81Qux2MXhltduW8/7tfY3XCqtMAWb8CQjJRkk2RsspC/F+a0pY+NCHA74Sag9Wkh97yZvaDdJScqzna9fcZrreETKAVQO9xUc3pS2VzmP7pMsznS4dOmG4WNMm3PqvAK1rQiHnxSUR43Cpx1kMHbfrDPQW1k1xauYWVklAcR8VZgcvT5IQdfDa4rhbLCv2ak9TiQJjuWSgEnGExm24ufhUtytKc9qIt1tU4LO36ifgIxHjf9v+YgnYUvRBd0o23FNraZkS5/QtVw5AgMBAAEwDQYJKoZIhvcNAQELBQADggEBAAi0/ujWW0UNkkvplYaSfRA5PzFGx8sHyD0BPTBQknfbxdaLpo6cm4yfHJmrC6YFKUM+alUo2Dc8SVz6fXqHfkSPvIT/JXd+lY+0hn+BNGmBsppp6k6TocEurdZ2zAKQEuIn2DEsw4alGu31SMHTHJyydCOOkXbMsEqGUC8+GUeYbYNOisaL2sV8Tqgt6AL/DF8pocpo27Xm9D7BW9i0rAQOfA1uN8ueXIUlajnQFcO4k9KUmeKdY2i6lCe9qCIamv0WblAlkaeyPhYoabOEAq8xXMc10dLotmzqC9cqhPmXAr8K1LNzRbaZmda5Smjs05lxcdXKDv7TVGHYVc/KkYo=<\/ds:X509Certificate><\/ds:X509Data><\/ds:KeyInfo><\/md:KeyDescriptor><\/md:IDPSSODescriptor><\/md:EntityDescriptor>","https://acme.okta.com/app/salesforce/exk1sf/sso/saml/metadata":"<?xml version=\"1.0\"?><md:EntityDescriptor xmlns:md=\"urn:oasis:names:tc:SAML:2.0:metadata\" xmlns:ds=\"http://www.w3.org/2000/09/xmldsig#\" entityID=\"http://www.okta.com/exk1sf\"><md:IDPSSODescriptor protocolSupportEnumeration=\"urn:oasis:names:tc:SAML:2.0:protocol\"><md:KeyDescriptor use=\"signing\"><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIICwDCCAaigAwIBAgIULMe86RH6/0UIn9eim3fJ556y7IswDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPQWNtZSBTYWxlc2ZvcmNlMB4XDTE3MDIxMDEyMDAwMFoXDTI3MDEzMDEyMDAwMFowGjEYMBYGA1UEAwwPQWNtZSBTYWxlc2ZvcmNlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2KDzmaotAkw5nkVx1wQ3+35I233e9bYZ+ri4wyyIyqaefJEyYyjf3DFDOXH9W8bfb61CHKMq0hjEtoJ3gNZ0w0LLvnTqYdv+ynuAmIjsYlAjEtsyBy9gTyVrJnVy+JkPyjIQNMTAo7pAbBPJ2yur0CpNWkeH+3ZsbwOtUfsqSPCOzskT6UUpFb8dyXU+V8ULbkbZOeXNUAM0ry1a8EwER26MBRQHGHTCvRNxDpq+SyyhofZTpuCp/yTjBMpVlNL2ZIuaubMHu6c4vyRyPLx5j3309zh0gHlRwfQGaDutWHrY8oYXC2tKymloiWLbex0owfFOWk7nnOqChnpRiGycUwIDAQABMA0GCSqGSIb3DQEBCwUAA4IBAQDM/Q0vdcnPPcJDtcXPBPXEObikfY8zjQ9iLOhxGfgy1cQNVO1/43HrHr0Umz3wTSbk7uYikIf6Zxn+wc2Re+3BYgvcz7S0l1PS3g+JDwA/5Clp0bmboeQp1CTjvUuJSxQkSDOLjRzo50U3CAmH5nfosInbt13Bp+gxl3yM8QifQ8yrGLHex7sysE8pGCy2/GqZb4eKsDG0kQ6xrdE77fyzLPOxFzCVcKlOl9lT0k9bKlAYoTBo1zCJFfN7Qe2xWMeKhl1LCuQSHb93uCn8QW09YEtc4/09mPXpUSBjYE27AC6AZkLtZLMuiSeWIZ1cwYyIT9wsO4CZl+shpudf0ocX<\/ds:X509Certificate><\/ds:X509Data><\/ds:KeyInfo><\/md:KeyDescriptor><\/md:IDPSSODescriptor><\/md:EntityDescriptor>","https://acme.okta.com/app/legacyhr/exk1hr/sso/saml/metadata":"<?xml version=\"1.0\"?><md:EntityDescriptor xmlns:md=\"urn:oasis:names:tc:SAML:2.0:metadata\" xmlns:ds=\"http://www.w3.org/2000/09/xmldsig#\" entityID=\"http://www.okta.com/exk1hr\"><md:IDPSSODescriptor protocolSupportEnumeration=\"urn:oasis:names:tc:SAML:2.0:protocol\"><md:KeyDescriptor use=\"signing\"><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIBuTCCASKgAwIBAgIUHJ+QpVURrvJf5WqnGhpviayoOEIwDQYJKoZIhvcNAQELBQAwGTEXMBUGA1UEAwwOQWNtZSBIUiBwb3J0YWwwHhcNMjMwMjE5MTIwMDAwWhcNMzIxMjI4MTIwMDAwWjAZMRcwFQYDVQQDDA5BY21lIEhSIHBvcnRhbDCBnzANBgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAsj9Y2yVZN1x+SBrNO0bZbKqJm/k74mfDgMk9vbHkX9pp5wgXh0+vYZ+RdnkmaSIX9z5s/IuBrI3aXNeHGd8xADjsnS2NT6gisQAt0JU2zrHOdbDu+/D+pDHRx0gXYl0rSOiSTL9zgH5L74+/8KxAx/lIN3VC2nCWl0zoUBiHzRMCAwEAATANBgkqhkiG9w0BAQsFAAOBgQBb45BnHhE/JgGV6wWE+6/vwhiKClBR7TzE1AfgM+rUiD9DdGM81SOMqDN502x2898F4OjNLdeYliYYRjDqJNWYkijzoxR26qg068C5374Vy3VEkUwAOTA5iMkDnnTVLWl8NEuRZfKbeGeVHITXaehC0kQzGdDviY9BlNJ3LxDNAw==<\/ds:X509Certificate><\/ds:X509Data><\/ds:KeyInfo><\/md:KeyDescriptor><\/md:IDPSSODescriptor><\/md:EntityDescriptor>"}}</script>
+<script>
+{
+"use strict";
+/* ---------- Labels: same rules as gv_selfcheck/classify.py ---------- */
+const VERSION = "0.1.4";
+const MAX_BYTES = 2 * 1024 * 1024, TIMEOUT_MS = 20000, EXPIRY_WARNING_DAYS = 90, DAY = 86400000;
+const WEAK = "Weak", FLAGGED = "Flagged", BELOW_FLOOR = "Below interim floor", INTERIM = "Interim", POST_QUANTUM = "Post-quantum", UNKNOWN = "Unknown";
+const GROUP = {[WEAK]: "replace", [FLAGGED]: "plan", [BELOW_FLOOR]: "plan", [UNKNOWN]: "unknown", [INTERIM]: "interim", [POST_QUANTUM]: "pq"};
+const GROUP_LABEL = {replace: "Replace now", plan: "Needs a plan", unknown: "Check manually", interim: "Interim", pq: "Post-quantum"};
+const GROUP_ORDER = ["replace", "plan", "unknown", "interim", "pq"];
+const CURVE_NAMES = {secp256r1: "P-256", prime256v1: "P-256", secp384r1: "P-384", secp521r1: "P-521", secp256k1: "secp256k1"};
+const OKTA_ORG = "Okta, automatically";
+const OKTA_CUSTOM = "Okta, automatically, unless an admin set rotation to manual";
+const MICROSOFT = "Microsoft, automatically";
+const SAML_COPY = "You, by hand (each app keeps its own copy of the certificate)";
+const UNKNOWN_ROTATION = "Not visible from public data";
+const CONTACT = "glassvaultsec.net", REPO = "https://github.com/glassvaultsec/gv-selfcheck";
+const REPO_LIVE = false;  /* Set to true once the GitHub repo is public: the command-line links come back. */
+const NIST_NOTE = "NIST's final transition plan (IR 8547) deprecates this key after 2030 and disallows it after 2035, the same dates as RSA-2048.";
+const MD_NS = "urn:oasis:names:tc:SAML:2.0:metadata", DS_NS = "http://www.w3.org/2000/09/xmldsig#";
+const OKTA_HOST_RE = /\.(okta|oktapreview|okta-emea|okta-gov|okta-mil)\.com$/i;
+const MS_HOST_RE = /^(login\.microsoftonline\.(com|us)|login\.windows\.net|sts\.windows\.net)$/i;
+const ENTRA_SPECIAL = ["common", "organizations", "consumers"];
+/* Which identity platform a host belongs to, when the host alone says so. "" means it can't be told (for example an Okta custom domain). */
+function platformOf(host) {
+  const h = str(host).toLowerCase();
+  if (OKTA_HOST_RE.test(h)) return "okta";
+  if (MS_HOST_RE.test(h) || /\.onmicrosoft\.com$/.test(h)) return "microsoft";
+  return "";
+}
+
+const str = v => typeof v === "string" ? v : (v == null ? "" : String(v));
+const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
+function classify(keyType, keyDetail) {
+  const kt = str(keyType).toUpperCase(), detail = str(keyDetail).trim();
+  if (kt === "RSA") {
+    if (!/^\d+$/.test(detail)) return [UNKNOWN, "RSA key size could not be read"];
+    const bits = parseInt(detail, 10);
+    if (bits < 2048) return [WEAK, `RSA-${bits} is below 2048 bits`];
+    if (bits < 3072) return [BELOW_FLOOR, `RSA-${bits} is below the RSA-3072 interim floor`];
+    return [INTERIM, `RSA-${bits} meets the interim floor but is not post-quantum`];
+  }
+  if (kt === "EC" || kt === "ECDSA") {
+    const curve = CURVE_NAMES[detail] || detail;
+    if (curve === "P-384" || curve === "P-521") return [INTERIM, `${curve} is accepted as interim but is not post-quantum`];
+    if (curve) return [FLAGGED, `${curve} is flagged by the NSA inventory step`];
+    return [UNKNOWN, "Elliptic curve could not be read"];
+  }
+  if (kt === "OKP" || kt === "EDDSA") return [FLAGGED, `${detail || "EdDSA"} is flagged by the NSA inventory step`];
+  if (["AKP", "ML-DSA", "SLH-DSA", "ML-KEM"].includes(kt)) return [POST_QUANTUM, `${detail || kt} is a NIST post-quantum algorithm`];
+  if (kt === "DSA") return [WEAK, "DSA is deprecated"];
+  if (kt === "SYMMETRIC") return [INTERIM, "Symmetric key; not affected by the advisory's public-key concerns"];
+  return [UNKNOWN, `Unrecognized key type '${str(keyType)}'`];
+}
+
+/* ---------- Bytes, base64, SHA-1 ---------- */
+function b64ToBytes(s) {
+  const bin = atob(str(s).replace(/[^A-Za-z0-9+/=]/g, ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function b64urlToBytes(s) {
+  let t = str(s).replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
+  return b64ToBytes(t + "=".repeat((4 - t.length % 4) % 4));
+}
+function bitLength(bytes, from = 0, to = bytes.length) {
+  let i = from;
+  while (i < to && bytes[i] === 0) i++;
+  if (i === to) return 0;
+  return (to - i - 1) * 8 + (32 - Math.clz32(bytes[i]));
+}
+function sha1Hex(bytes) {
+  const ml = bytes.length, size = ((ml + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(size); m.set(bytes); m[ml] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(size - 4, (ml * 8) >>> 0); dv.setUint32(size - 8, Math.floor(ml / 0x20000000));
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+  const w = new Uint32Array(80);
+  for (let o = 0; o < size; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 80; i++) { const x = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]; w[i] = (x << 1) | (x >>> 31); }
+    let a = h0, b = h1, c = h2, d = h3, e = h4;
+    for (let i = 0; i < 80; i++) {
+      const f = i < 20 ? (b & c) | (~b & d) : i < 40 ? b ^ c ^ d : i < 60 ? (b & c) | (b & d) | (c & d) : b ^ c ^ d;
+      const k = i < 20 ? 0x5A827999 : i < 40 ? 0x6ED9EBA1 : i < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
+      const t = (((a << 5) | (a >>> 27)) + f + e + k + w[i]) >>> 0;
+      e = d; d = c; c = ((b << 30) | (b >>> 2)) >>> 0; b = a; a = t;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4].map(v => v.toString(16).padStart(8, "0")).join("").toUpperCase();
+}
+
+/* ---------- A small DER reader: just enough of an X.509 certificate ---------- */
+function tlv(b, p) {
+  if (p + 2 > b.length) throw new Error("truncated");
+  const tag = b[p++];
+  if ((tag & 0x1f) === 0x1f) throw new Error("unsupported tag");
+  let len = b[p++];
+  if (len & 0x80) {
+    const n = len & 0x7f;
+    if (n < 1 || n > 4) throw new Error("bad length");
+    len = 0;
+    for (let i = 0; i < n; i++) len = len * 256 + b[p++];
+  }
+  const end = p + len;
+  if (end > b.length) throw new Error("truncated");
+  return {tag, start: p, end};
+}
+function kids(b, node) {
+  const out = [];
+  for (let p = node.start; p < node.end;) { const c = tlv(b, p); out.push(c); p = c.end; }
+  return out;
+}
+function oidOf(b, node) {
+  if (node.tag !== 0x06) throw new Error("expected an OID");
+  const arcs = []; let v = 0;
+  for (let i = node.start; i < node.end; i++) {
+    v = v * 128 + (b[i] & 0x7f);
+    if (!(b[i] & 0x80)) { arcs.push(v); v = 0; }
+  }
+  const first = arcs.shift();
+  const head = first < 40 ? [0, first] : first < 80 ? [1, first - 40] : [2, first - 80];
+  return head.concat(arcs).join(".");
+}
+function timeOf(b, node) {
+  const s = new TextDecoder().decode(b.subarray(node.start, node.end));
+  let m;
+  if (node.tag === 0x17 && (m = s.match(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?Z$/))) {
+    const yy = +m[1];
+    return new Date(Date.UTC(yy < 50 ? 2000 + yy : 1900 + yy, m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)));
+  }
+  if (node.tag === 0x18 && (m = s.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(?:\.\d+)?Z$/)))
+    return new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)));
+  throw new Error("unreadable date");
+}
+const CURVE_OIDS = {"1.2.840.10045.3.1.7": "secp256r1", "1.3.132.0.34": "secp384r1", "1.3.132.0.35": "secp521r1", "1.3.132.0.10": "secp256k1",
+  "1.3.36.3.3.2.8.1.1.7": "brainpoolP256r1", "1.3.36.3.3.2.8.1.1.11": "brainpoolP384r1", "1.3.36.3.3.2.8.1.1.13": "brainpoolP512r1"};
+const PQ_KEYS = {"2.16.840.1.101.3.4.3.17": ["ML-DSA", "ML-DSA-44"], "2.16.840.1.101.3.4.3.18": ["ML-DSA", "ML-DSA-65"], "2.16.840.1.101.3.4.3.19": ["ML-DSA", "ML-DSA-87"],
+  "2.16.840.1.101.3.4.4.1": ["ML-KEM", "ML-KEM-512"], "2.16.840.1.101.3.4.4.2": ["ML-KEM", "ML-KEM-768"], "2.16.840.1.101.3.4.4.3": ["ML-KEM", "ML-KEM-1024"]};
+["SHA2-128s", "SHA2-128f", "SHA2-192s", "SHA2-192f", "SHA2-256s", "SHA2-256f", "SHAKE-128s", "SHAKE-128f", "SHAKE-192s", "SHAKE-192f", "SHAKE-256s", "SHAKE-256f"]
+  .forEach((n, i) => { PQ_KEYS["2.16.840.1.101.3.4.3." + (20 + i)] = ["SLH-DSA", "SLH-DSA-" + n]; });
+const SIG_NAMES = {"1.2.840.113549.1.1.2": "md2WithRSAEncryption", "1.2.840.113549.1.1.4": "md5WithRSAEncryption", "1.2.840.113549.1.1.5": "sha1WithRSAEncryption",
+  "1.2.840.113549.1.1.10": "RSASSA-PSS", "1.2.840.113549.1.1.11": "sha256WithRSAEncryption", "1.2.840.113549.1.1.12": "sha384WithRSAEncryption",
+  "1.2.840.113549.1.1.13": "sha512WithRSAEncryption", "1.2.840.113549.1.1.14": "sha224WithRSAEncryption",
+  "1.2.840.10045.4.1": "ecdsa-with-SHA1", "1.2.840.10045.4.3.1": "ecdsa-with-SHA224", "1.2.840.10045.4.3.2": "ecdsa-with-SHA256",
+  "1.2.840.10045.4.3.3": "ecdsa-with-SHA384", "1.2.840.10045.4.3.4": "ecdsa-with-SHA512", "1.3.101.112": "ed25519", "1.3.101.113": "ed448",
+  "1.2.840.10040.4.3": "dsa-with-sha1", "2.16.840.1.101.3.4.3.1": "dsa-with-sha224", "2.16.840.1.101.3.4.3.2": "dsa-with-sha256",
+  "2.16.840.1.101.3.4.3.17": "ML-DSA-44", "2.16.840.1.101.3.4.3.18": "ML-DSA-65", "2.16.840.1.101.3.4.3.19": "ML-DSA-87"};
+const WEAK_HASH = {"1.2.840.113549.1.1.4": "MD5", "1.2.840.113549.1.1.5": "SHA1", "1.2.840.10045.4.1": "SHA1", "1.2.840.10040.4.3": "SHA1"};
+
+function describeCertDer(b) {
+  const cert = tlv(b, 0);
+  if (cert.tag !== 0x30) throw new Error("not a certificate");
+  const [tbs, sigAlg] = kids(b, cert);
+  const t = kids(b, tbs), i = t[0].tag === 0xa0 ? 1 : 0;
+  const validity = kids(b, t[i + 3]), spki = kids(b, t[i + 5]);
+  const alg = kids(b, spki[0]), keyOid = oidOf(b, alg[0]), param = alg[1], bits = spki[1];
+  let keyType, detail;
+  if (keyOid === "1.2.840.113549.1.1.1" || keyOid === "1.2.840.113549.1.1.10") {
+    const rsaSeq = tlv(b, bits.start + 1), n = kids(b, rsaSeq)[0];
+    keyType = "RSA"; detail = String(bitLength(b, n.start, n.end));
+  } else if (keyOid === "1.2.840.10045.2.1") {
+    const c = param && param.tag === 0x06 ? oidOf(b, param) : "";
+    keyType = "EC"; detail = CURVE_NAMES[CURVE_OIDS[c]] || CURVE_OIDS[c] || c;
+  } else if (keyOid === "1.3.101.112") { keyType = "OKP"; detail = "Ed25519"; }
+  else if (keyOid === "1.3.101.113") { keyType = "OKP"; detail = "Ed448"; }
+  else if (keyOid === "1.2.840.10040.4.1") {
+    keyType = "DSA";
+    try { const p = kids(b, param)[0]; detail = String(bitLength(b, p.start, p.end)); } catch (e) { detail = ""; }
+  } else if (PQ_KEYS[keyOid]) { [keyType, detail] = PQ_KEYS[keyOid]; }
+  else { keyType = keyOid; detail = ""; }
+  const sigOid = oidOf(b, kids(b, sigAlg)[0]);
+  const notes = WEAK_HASH[sigOid] ? [`Certificate signed with ${WEAK_HASH[sigOid]}`] : [];
+  return {keyType, keyDetail: detail, signatureAlgorithm: SIG_NAMES[sigOid] || sigOid,
+    notBefore: timeOf(b, validity[0]), notAfter: timeOf(b, validity[1]), sha1: sha1Hex(b), notes};
+}
+function certBytes(value) {
+  const text = str(value).trim();
+  if (text.includes("BEGIN CERTIFICATE")) return b64ToBytes(text.replace(/-----(BEGIN|END) CERTIFICATE-----/g, ""));
+  return b64ToBytes(text);
+}
+const describeCert = value => describeCertDer(certBytes(value));
+
+/* ---------- JWKs and rows: same shape as the Python InventoryRow ---------- */
+function describeJwk(jwk) {
+  const kty = str(jwk.kty), alg = str(jwk.alg);
+  if (kty === "RSA" && jwk.n) {
+    try {
+      let bits = bitLength(b64urlToBytes(jwk.n));
+      for (const c of [1024, 2048, 3072, 4096, 8192]) if (c - 8 <= bits && bits <= c) { bits = c; break; }
+      return ["RSA", String(bits), alg];
+    } catch (e) { return ["RSA", "", alg]; }
+  }
+  if (kty === "EC") return ["EC", str(jwk.crv), alg];
+  if (kty === "OKP") return ["OKP", str(jwk.crv), alg];
+  if (kty === "AKP") return ["AKP", alg, alg];
+  if (kty === "oct") return ["SYMMETRIC", "", alg];
+  if (Array.isArray(jwk.x5c) && jwk.x5c.length) {
+    const info = describeCert(jwk.x5c[0]);
+    return [info.keyType, info.keyDetail, alg || info.signatureAlgorithm];
+  }
+  return [kty, "", alg];
+}
+const iso = d => d ? d.toISOString().slice(0, 10) : "";
+function expiryNotes(notAfter, now) {
+  if (!notAfter) return [];
+  if (notAfter < now) return ["Expired"];
+  if (notAfter - now < EXPIRY_WARNING_DAYS * DAY) return [`Expires within ${EXPIRY_WARNING_DAYS} days`];
+  return [];
+}
+function roundHalfEven(x) { const f = Math.floor(x), r = x - f; return r > 0.5 ? f + 1 : r < 0.5 ? f : (f % 2 ? f + 1 : f); }
+function lifetimeNotes(nb, na) {
+  if (!nb || !na) return [];
+  const years = Math.floor((na - nb) / DAY) / 365.25;
+  return years > 3 ? [`Long-lived certificate (${roundHalfEven(years)} years)`] : [];
+}
+function newRow(f) {
+  return Object.assign({platform: "", area: "", object: "", object_id: "", key_id: "", key_type: "", key_detail: "", algorithm: "", status: "",
+    not_before: "", not_after: "", rotation: "", trusted_by: "", blast_radius: "", classification: "", reason: "", notes: ""}, f);
+}
+function rowFromJwk(platform, area, obj, jwk, kw, now) {
+  const [keyType, detail, alg] = describeJwk(jwk);
+  let [classification, reason] = classify(keyType, detail);
+  let notes = kw.notes ? [kw.notes] : [], nb = null, na = null;
+  if (Array.isArray(jwk.x5c) && jwk.x5c.length) {
+    try {
+      const info = describeCert(jwk.x5c[0]);
+      nb = info.notBefore; na = info.notAfter;
+      notes = notes.concat(info.notes, expiryNotes(na, now), lifetimeNotes(nb, na));
+      if (info.notes.length && (classification === INTERIM || classification === POST_QUANTUM)) [classification, reason] = [WEAK, info.notes[0]];
+    } catch (e) { notes.push(`Could not parse certificate: ${e.message}`); }
+  }
+  const expiresAt = str(jwk.expiresAt);
+  return newRow({platform, area, object: obj, object_id: kw.object_id || "", key_id: str(jwk.kid), key_type: keyType, key_detail: detail,
+    algorithm: alg, status: str(jwk.status), not_before: iso(nb), not_after: iso(na) || expiresAt.slice(0, 10),
+    rotation: kw.rotation || "", trusted_by: kw.trusted_by || "", blast_radius: kw.blast_radius || "",
+    classification, reason, notes: notes.filter(Boolean).join("; ")});
+}
+function rowFromCert(platform, area, obj, certValue, kw, now) {
+  const info = describeCert(certValue);
+  let [classification, reason] = classify(info.keyType, info.keyDetail);
+  if (info.notes.length && (classification === INTERIM || classification === POST_QUANTUM)) [classification, reason] = [WEAK, info.notes[0]];
+  const notes = [kw.notes || ""].concat(info.notes, expiryNotes(info.notAfter, now), lifetimeNotes(info.notBefore, info.notAfter));
+  return newRow({platform, area, object: obj, object_id: kw.object_id || "", key_id: kw.key_id || info.sha1, key_type: info.keyType,
+    key_detail: info.keyDetail, algorithm: info.signatureAlgorithm, not_before: iso(info.notBefore), not_after: iso(info.notAfter),
+    rotation: kw.rotation || "", trusted_by: kw.trusted_by || "", blast_radius: kw.blast_radius || "",
+    classification, reason, notes: notes.filter(Boolean).join("; ")});
+}
+function x5cThumb(jwk) { try { return sha1Hex(b64ToBytes(jwk.x5c[0])); } catch (e) { return ""; } }
+
+/* ---------- Reading documents (shared by fetched and pasted input) ---------- */
+function rowsFromJwks(jwks, ctx, advertised, now) {
+  const rows = [], gaps = [], seen = new Set();
+  const keys = jwks && typeof jwks === "object" && Array.isArray(jwks.keys) ? jwks.keys : [];
+  for (const jwk of keys) {
+    if (!jwk || typeof jwk !== "object" || !(jwk.use == null || jwk.use === "sig")) continue;
+    const kid = str(jwk.kid) || `key ${seen.size + 1}`;
+    if (seen.has(kid)) continue;
+    seen.add(kid);
+    const obj = ctx.label || `OIDC issuer ${ctx.issuer}`;
+    let row;
+    try {
+      row = rowFromJwk(ctx.source, "Token signing", obj, jwk,
+        {object_id: ctx.issuer || "", rotation: ctx.rotation, trusted_by: ctx.trustedBy, blast_radius: "Critical", notes: advertised}, now);
+    } catch (e) {
+      row = newRow({platform: ctx.source, area: "Token signing", object: obj, object_id: ctx.issuer || "", key_id: str(jwk.kid),
+        rotation: ctx.rotation, trusted_by: ctx.trustedBy, blast_radius: "Critical", classification: UNKNOWN, reason: "Key could not be read"});
+    }
+    row.thumbprint = x5cThumb(jwk);
+    if (ctx.tenant) row.entraOidc = ctx.tenant;
+    rows.push(row);
+  }
+  if (!seen.size) gaps.push(`${ctx.issuer || ctx.label || "Key set"}: published no signing keys`);
+  return {rows, gaps};
+}
+function advertisedNote(disc) {
+  const algs = (Array.isArray(disc.id_token_signing_alg_values_supported) ? disc.id_token_signing_alg_values_supported : []).filter(a => typeof a === "string");
+  return algs.length ? `Issuer advertises ID token algorithms: ${algs.join(", ")}` : "";
+}
+function samlLabel(url, entity) {
+  try {
+    const u = new URL(url), parts = u.pathname.split("/").filter(Boolean);
+    if (parts.length >= 3 && parts[0] === "app" && parts[parts.length - 1] === "metadata") return `SAML app ${parts[1]} on ${u.host}`;
+  } catch (e) { /* not a URL: pasted */ }
+  return `SAML identity provider ${entity}`;
+}
+function parseSamlMetadata(text, url, ctx, now, loose) {
+  const where = url || "Pasted metadata";
+  if (/<!DOCTYPE|<!ENTITY/.test(text)) return {rows: [], gaps: [`${where}: metadata contains a DTD, so it wasn't parsed`]};
+  const kw = {object_id: url || "pasted", rotation: ctx.rotation, trusted_by: ctx.trustedBy, blast_radius: "Critical"};
+  const one = (label, b64, extra) => {
+    try { return rowFromCert(ctx.source, "SAML signing", label, b64, Object.assign({}, kw, extra), now); }
+    catch (e) { return newRow(Object.assign({platform: ctx.source, area: "SAML signing", object: label, classification: UNKNOWN, reason: "Certificate could not be read"}, kw)); }
+  };
+  const start = text.search(/<(\?xml|(?:[\w.-]+:)?Entit(?:y|ies)Descriptor)/);
+  const doc = start >= 0 ? new DOMParser().parseFromString(text.slice(start), "application/xml") : null;
+  const ok = doc && !doc.getElementsByTagName("parsererror").length;
+  const rows = [], seen = new Set();
+  if (ok) {
+    const label = samlLabel(url, doc.documentElement.getAttribute("entityID") || url || "(pasted)");
+    for (const kd of doc.getElementsByTagNameNS(MD_NS, "KeyDescriptor")) {
+      const use = kd.getAttribute("use");
+      if (!(use === null || use === "signing")) continue;
+      for (const el of kd.getElementsByTagNameNS(DS_NS, "X509Certificate")) {
+        const b64 = (el.textContent || "").replace(/\s+/g, "");
+        if (!b64 || seen.has(b64)) continue;
+        seen.add(b64);
+        rows.push(one(label, b64));
+      }
+    }
+    if (rows.length) return {rows, gaps: []};
+  }
+  if (loose) {
+    const flat = text.replace(/\s+/g, ""), found = flat.match(/MII[A-Za-z0-9+/]{200,}={0,2}/g) || [];
+    const entity = (text.match(/entityID="([^"]+)"/) || [])[1] || "(pasted)";
+    const label = samlLabel(url, entity);
+    for (const b64 of found) {
+      if (seen.has(b64)) continue;
+      seen.add(b64);
+      rows.push(one(label, b64, {notes: "Read from copied text, so signing and encryption certificates couldn't be told apart"}));
+    }
+    if (rows.length) return {rows, gaps: []};
+  }
+  if (!ok) return {rows: [], gaps: [`${where}: not valid XML`]};
+  return {rows: [], gaps: [`${where}: no signing certificates found`]};
+}
+function parseJsonLoose(text) {
+  try { return JSON.parse(text); } catch (e) { /* try the outermost braces, e.g. copied from a JSON viewer */ }
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(text.slice(a, b + 1)); } catch (e) { /* fall through */ } }
+  return null;
+}
+
+/* ---------- Fetching: GET only, https only, no credentials ---------- */
+class FetchError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+class Blocked extends Error { constructor(url) { super(url); this.url = url; } }
+async function liveGet(url, accept) {
+  if (!/^https:\/\//i.test(url)) throw new FetchError(`refusing to fetch ${url}: only https URLs are checked`);
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  let r;
+  try {
+    r = await fetch(url, {method: "GET", headers: {Accept: accept}, credentials: "omit", referrerPolicy: "no-referrer",
+      cache: "no-store", redirect: "follow", mode: "cors", signal: ctl.signal});
+  } catch (e) { clearTimeout(timer); throw new Blocked(url); }
+  try {
+    if (r.url && !/^https:\/\//i.test(r.url)) throw new FetchError(`refusing to fetch ${r.url}: only https URLs are checked`);
+    if (r.status !== 200) throw new FetchError(`${url} returned HTTP ${r.status}`, r.status);
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength > MAX_BYTES) throw new FetchError(`${url} returned more than ${MAX_BYTES / 1024} KB; skipped`);
+    return new TextDecoder().decode(buf);
+  } finally { clearTimeout(timer); }
+}
+function sampleGet(url) {
+  const doc = SAMPLE.docs[url.split("?")[0]];
+  if (doc === undefined) throw new FetchError(`${url} returned HTTP 404`, 404);
+  return typeof doc === "string" ? doc : JSON.stringify(doc);
+}
+async function getJson(url, env) {
+  const text = env.sample ? sampleGet(url) : await liveGet(url, "application/json");
+  try { return JSON.parse(text); } catch (e) { throw new FetchError(`${url} did not return JSON`); }
+}
+const getText = (url, env) => env.sample ? sampleGet(url) : liveGet(url, "application/xml, text/xml, */*");
+
+/* ---------- The checks ---------- */
+function keysUrlFor(ctx) {
+  try {
+    const u = new URL(ctx.issuer), path = u.pathname.replace(/\/+$/, ""), kind = platformOf(u.hostname);
+    if (kind === "microsoft") {
+      const m = path.match(/^\/([^/]+)\/v2\.0$/);
+      return m && /^login\.microsoftonline\./i.test(u.hostname) ? `https://${u.host}/${m[1]}/discovery/v2.0/keys` : "";
+    }
+    /* Okta key paths only for an Okta host, or for an unknown host (such as a custom domain) checked from the Okta tab. */
+    if (kind === "okta" || (ctx.okta && !kind)) {
+      if (!path) return `https://${u.host}/oauth2/v1/keys`;
+      const m = path.match(/^\/oauth2\/([^/]+)$/);
+      if (m) return `https://${u.host}/oauth2/${m[1]}/v1/keys`;
+    }
+  } catch (e) { /* fall through */ }
+  return "";
+}
+/* The platform comes from the issuer, not from the tab that was picked. */
+function fitPlatform(ctx, issuer) {
+  let u;
+  try { u = new URL(issuer); } catch (e) { return; }
+  const kind = platformOf(u.hostname);
+  if (kind === "microsoft" && ctx.source !== "Entra ID") {
+    Object.assign(ctx, {source: "Entra ID", okta: false, missingOk: false, rotation: MICROSOFT,
+      trustedBy: "Every app that signs users in with Entra ID (Microsoft shares these keys across tenants)"});
+  } else if (kind === "okta" && ctx.source !== "Okta") {
+    Object.assign(ctx, {source: "Okta", rotation: /^\/oauth2\/[^/]+$/.test(u.pathname.replace(/\/+$/, "")) ? OKTA_CUSTOM : OKTA_ORG});
+  }
+}
+async function checkIssuer(ctx, out, env) {
+  const issuer = ctx.issuer = ctx.issuer.replace(/\/+$/, "");
+  fitPlatform(ctx, issuer);
+  out.checked.push(`OIDC issuer ${issuer}`);
+  const fail = e => {
+    if (e instanceof Blocked) return false;
+    out.gaps.push(ctx.missingOk && e.status === 404 ? `${issuer}: not found. That's normal if this org has no default authorization server.` : e.message);
+    return true;
+  };
+  let disc;
+  try { disc = await getJson(`${issuer}/.well-known/openid-configuration`, env); }
+  catch (e) {
+    if (fail(e)) return;
+    const keys = keysUrlFor(ctx);
+    out.pending.push({kind: "oidc", ctx, url: keys || e.url, what: keys ? "keys" : "discovery", advertised: ""});
+    return;
+  }
+  const jwksUri = disc && typeof disc === "object" ? str(disc.jwks_uri) : "";
+  if (!jwksUri) { out.gaps.push(`${issuer}: discovery document has no jwks_uri`); return; }
+  fitPlatform(ctx, str(disc.issuer));
+  await readKeys(jwksUri, ctx, advertisedNote(disc), out, env);
+}
+async function readKeys(jwksUri, ctx, advertised, out, env) {
+  let jwks;
+  try { jwks = await getJson(jwksUri, env); }
+  catch (e) {
+    if (e instanceof Blocked) { out.pending.push({kind: "oidc", ctx, url: jwksUri, what: "keys", advertised}); return; }
+    out.gaps.push(ctx.missingOk && e.status === 404 ? `${ctx.issuer}: not found. That's normal if this org has no default authorization server.` : e.message);
+    return;
+  }
+  const r = rowsFromJwks(jwks, ctx, advertised, env.now);
+  out.rows.push(...r.rows); out.gaps.push(...r.gaps);
+}
+async function checkSaml(ctx, out, env) {
+  out.checked.push(`SAML metadata ${ctx.url}`);
+  let text;
+  try { text = await getText(ctx.url, env); }
+  catch (e) {
+    if (e instanceof Blocked) { out.pending.push({kind: "saml", ctx, url: ctx.url, what: "metadata"}); return; }
+    out.gaps.push(e.message); return;
+  }
+  const r = parseSamlMetadata(text, ctx.url, ctx, env.now, false);
+  if (ctx.tenant) r.rows.forEach(x => { x.entraFed = ctx.tenant; });
+  out.rows.push(...r.rows); out.gaps.push(...r.gaps);
+}
+function cleanDomain(v) {
+  v = str(v).trim();
+  if (v.includes("://")) { try { v = new URL(v).host || v; } catch (e) { /* keep */ } }
+  return v.replace(/^\/+|\/+$/g, "").toLowerCase();
+}
+const HOST_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
+const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/* An Entra input can be a tenant domain or ID, or a Microsoft sign-in address. A bare sign-in host means Microsoft's shared "common" endpoint. */
+function entraTarget(raw) {
+  const v = str(raw).trim();
+  let host = "login.microsoftonline.com", u = null;
+  try { u = new URL(/^[a-z]+:\/\//i.test(v) ? v : "https://" + v); } catch (e) { /* not an address */ }
+  if (u && platformOf(u.hostname) === "microsoft" && !/\.onmicrosoft\.com$/i.test(u.hostname)) {
+    if (/^login\.microsoftonline\.us$/i.test(u.hostname)) host = "login.microsoftonline.us";
+    return {host, tenant: (u.pathname.split("/").filter(Boolean)[0] || "common").toLowerCase()};
+  }
+  return {host, tenant: cleanDomain(v)};
+}
+function plan(mode, raw) {
+  if (mode === "okta") {
+    const d = cleanDomain(raw);
+    if (!HOST_RE.test(d)) throw new Error("Enter an Okta domain, like acme.okta.com.");
+    if (platformOf(d) === "microsoft") { const p = plan("entra", raw); p.switchTo = "entra"; return p; }
+    return {key: "okta:" + d, name: d, steps: [
+      ["issuer", {issuer: `https://${d}`, source: "Okta", okta: true, rotation: OKTA_ORG, label: "",
+        trustedBy: "Apps that sign users in through Okta's org authorization server", title: "Okta org authorization server"}],
+      ["issuer", {issuer: `https://${d}/oauth2/default`, source: "Okta", okta: true, rotation: OKTA_CUSTOM, missingOk: true,
+        trustedBy: "Apps and APIs that use the default custom authorization server", title: "Okta default authorization server"}]]};
+  }
+  if (mode === "entra") {
+    const {host, tenant: t} = entraTarget(raw);
+    if (!ENTRA_SPECIAL.includes(t) && !HOST_RE.test(t) && !GUID_RE.test(t)) throw new Error("Enter a tenant domain or ID, like acme.onmicrosoft.com, or login.microsoftonline.com for Microsoft's shared keys.");
+    return {key: `entra:${host}/${t}`, name: ENTRA_SPECIAL.includes(t) ? `${host} (${t})` : t, steps: [
+      ["issuer", {issuer: `https://${host}/${t}/v2.0`, source: "Entra ID", rotation: MICROSOFT, tenant: t,
+        trustedBy: "Every app that signs users in with Entra ID (Microsoft shares these keys across tenants)", title: "Entra ID token signing keys"}],
+      ["saml", {url: `https://${host}/${t}/federationmetadata/2007-06/federationmetadata.xml`, source: "Entra ID", rotation: MICROSOFT, tenant: t,
+        trustedBy: "SAML and WS-Federation apps that use the tenant's default signing certificate", title: "Entra ID federation metadata"}]]};
+  }
+  const url = str(raw).trim();
+  let u;
+  try { u = new URL(url); } catch (e) { throw new Error("Enter a full URL that starts with https://."); }
+  if (u.protocol !== "https:") throw new Error("Only https URLs are checked.");
+  if (mode === "issuer") return {key: "issuer:" + url.replace(/\/+$/, ""), name: u.host, steps: [
+    ["issuer", {issuer: url, source: "OIDC", rotation: UNKNOWN_ROTATION, trustedBy: "Every app and API that accepts tokens from this issuer", title: "OIDC issuer"}]]};
+  return {key: "saml:" + url, name: u.host, steps: [
+    ["saml", {url, source: "SAML", rotation: SAML_COPY, trustedBy: "The app that holds a copy of this certificate", title: samlLabel(url, url)}]]};
+}
+async function runPlan(p, env) {
+  const out = {rows: [], gaps: [], checked: [], pending: []};
+  for (const [kind, ctx] of p.steps) await (kind === "issuer" ? checkIssuer(ctx, out, env) : checkSaml(ctx, out, env));
+  return out;
+}
+
+/* ---------- Pasted or uploaded input ---------- */
+async function readPasted(text, item, env) {
+  const out = {rows: [], gaps: [], checked: [], pending: []};
+  const ctx = item ? item.ctx : null;
+  const looksXml = /<[\w:.-]*(EntityDescriptor|EntitiesDescriptor|X509Certificate|KeyDescriptor)/.test(text);
+  const looksPem = text.includes("BEGIN CERTIFICATE");
+  if (item && item.kind === "saml" || !item && looksXml) {
+    const c = ctx || {source: "Pasted", rotation: SAML_COPY, trustedBy: "The app that holds a copy of this certificate"};
+    const r = parseSamlMetadata(text, ctx ? ctx.url : "", c, env.now, true);
+    if (!r.rows.length) throw new Error(/DTD/.test(r.gaps[0] || "") ? "That metadata contains a DTD, so it wasn't read." : "No signing certificates found in that. It should be the SAML metadata XML.");
+    if (ctx && ctx.tenant) r.rows.forEach(x => { x.entraFed = ctx.tenant; });
+    if (!ctx) out.checked.push("Pasted SAML metadata");
+    out.rows.push(...r.rows);
+    return out;
+  }
+  if (!item && (looksPem || /^\s*MII[A-Za-z0-9+/=\s]{200,}$/.test(text))) {
+    const blobs = looksPem ? text.match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g) || [] : [text];
+    for (const b of blobs) {
+      try {
+        out.rows.push(rowFromCert("Pasted", "Certificate", "Pasted certificate", b,
+          {object_id: "pasted", rotation: UNKNOWN_ROTATION, trusted_by: "Whoever holds a copy of this certificate", blast_radius: "Critical"}, env.now));
+      } catch (e) { throw new Error("That certificate couldn't be read."); }
+    }
+    if (!out.rows.length) throw new Error("No certificates found in that.");
+    out.checked.push(`Pasted certificate${out.rows.length > 1 ? "s" : ""}`);
+    return out;
+  }
+  const obj = parseJsonLoose(text);
+  if (!obj || typeof obj !== "object") throw new Error("That doesn't look like a key set, a discovery document, SAML metadata, or a certificate.");
+  if (Array.isArray(obj.keys) || obj.kty) {
+    const jwks = Array.isArray(obj.keys) ? obj : {keys: [obj]};
+    const c = ctx || {source: "Pasted", label: "Pasted key set", issuer: "", rotation: UNKNOWN_ROTATION, trustedBy: "Every app and API that accepts tokens from this issuer"};
+    const r = rowsFromJwks(jwks, c, item ? item.advertised || "" : "", env.now);
+    if (!r.rows.length) throw new Error("That key set has no signing keys in it.");
+    if (!ctx) out.checked.push("Pasted key set");
+    out.rows.push(...r.rows);
+    return out;
+  }
+  if (obj.jwks_uri) {
+    const c = ctx || {issuer: str(obj.issuer) || "pasted issuer", source: "OIDC", rotation: UNKNOWN_ROTATION,
+      trustedBy: "Every app and API that accepts tokens from this issuer", title: "OIDC issuer"};
+    fitPlatform(c, str(obj.issuer));
+    if (!ctx) out.checked.push(`OIDC issuer ${c.issuer}`);
+    await readKeys(str(obj.jwks_uri), c, advertisedNote(obj), out, env);
+    return out;
+  }
+  throw new Error("That JSON has no keys and no jwks_uri, so there's nothing to read.");
+}
+async function fileText(file) {
+  if (file.size > MAX_BYTES) throw new Error(`That file is over ${MAX_BYTES / 1024} KB.`);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes[0] === 0x30 && (bytes[1] & 0x80)) {  // binary DER certificate
+    let s = ""; for (const x of bytes) s += String.fromCharCode(x);
+    return `-----BEGIN CERTIFICATE-----\n${btoa(s)}\n-----END CERTIFICATE-----`;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+/* ---------- Building the report: same as gv_selfcheck/report.py ---------- */
+function keyLabel(r) {
+  const kt = str(r.key_type).toUpperCase(), detail = str(r.key_detail);
+  let label = kt === "RSA" && detail ? `RSA-${detail}` : ["EC", "OKP", "AKP", "ML-KEM", "ML-DSA", "SLH-DSA"].includes(kt) && detail ? detail : (r.key_type || "Unknown key");
+  const alg = str(r.algorithm);
+  if (alg && !label.includes(alg) && !/^(sha|ecdsa-with)/i.test(alg)) label += ` (${alg})`;
+  return label;
+}
+function daysLeft(notAfter, today) {
+  const m = str(notAfter).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? Math.round((Date.UTC(+m[1], m[2] - 1, +m[3]) - today) / DAY) : null;
+}
+function finalRows(rows) {
+  // Microsoft signs SAML and WS-Federation tokens with the same keys it publishes for OIDC: show each key once.
+  const out = rows.map(r => Object.assign({}, r)), oidc = {};
+  out.forEach(r => { if (r.entraOidc && r.thumbprint) oidc[r.entraOidc + "|" + r.thumbprint] = r; });
+  return out.filter(r => {
+    if (!r.entraFed) return true;
+    const twin = oidc[r.entraFed + "|" + r.key_id];
+    if (twin) { twin.notes = [twin.notes, "Also signs SAML and WS-Federation tokens for this tenant"].filter(Boolean).join("; "); return false; }
+    r.object = `Federation metadata for ${r.entraFed}`;
+    r.notes = [r.notes, "Apps with their own SAML signing certificate aren't listed here"].filter(Boolean).join("; ");
+    return true;
+  });
+}
+function headline(signing) {
+  const total = signing.length, pq = signing.filter(i => i.group === "pq").length;
+  if (!total) return "No published signing keys could be read";
+  const noun = total === 1 ? "signing key" : "signing keys";
+  if (!pq) return total > 1 ? `None of the ${total} published ${noun} is post-quantum yet` : "The published signing key is not post-quantum yet";
+  if (pq === total) return `All ${total} published ${noun} are post-quantum`;
+  return `${pq} of ${total} published ${noun} are post-quantum`;
+}
+function groupCards(items) {
+  const cards = [], index = new Map();
+  for (const i of items) {
+    const k = JSON.stringify([i.source, i.object, i.group, i.key, i.rotation, i.trusted_by, i.reason]);
+    if (!index.has(k)) {
+      const card = {};
+      for (const f of ["group", "group_label", "source", "area", "object", "key", "rotation", "trusted_by", "reason", "signing"]) card[f] = i[f];
+      Object.assign(card, {count: 0, key_ids: [], expires: [], days_left: null, notes: []});
+      index.set(k, card); cards.push(card);
+    }
+    const card = index.get(k);
+    card.count++;
+    if (i.key_id) card.key_ids.push(i.key_id);
+    if (i.expires && !card.expires.includes(i.expires)) card.expires.push(i.expires);
+    if (i.days_left !== null) card.days_left = card.days_left === null ? i.days_left : Math.min(card.days_left, i.days_left);
+    for (const n of str(i.notes).split("; ")) if (n && !card.notes.includes(n)) card.notes.push(n);
+  }
+  for (const c of cards) { c.expires.sort(); c.notes = c.notes.join("; "); }
+  return cards;
+}
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function stamp(ms) {
+  const d = new Date(ms), p = n => String(n).padStart(2, "0");
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()} at ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
+}
+function buildPayload(st) {
+  const rows = finalRows(st.rows);
+  const today = st.asOf ? Date.parse(st.asOf.slice(0, 10)) : (() => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); })();
+  const sorted = rows.slice().sort((a, b) => (GROUP_ORDER.indexOf(GROUP[a.classification] || "unknown") - GROUP_ORDER.indexOf(GROUP[b.classification] || "unknown"))
+    || cmp(a.platform, b.platform) || cmp(a.object, b.object));
+  const items = sorted.map(r => {
+    const group = GROUP[r.classification] || "unknown";
+    return {group, group_label: GROUP_LABEL[group], classification: r.classification || UNKNOWN, source: r.platform, area: r.area, object: r.object,
+      key: keyLabel(r), key_id: r.key_id, expires: r.not_after, days_left: daysLeft(r.not_after, today), rotation: r.rotation,
+      trusted_by: r.trusted_by, reason: r.reason, notes: r.notes, signing: r.area !== "Sign-in transport"};
+  });
+  const signing = items.filter(i => i.signing), counts = {};
+  GROUP_ORDER.forEach(g => { counts[g] = signing.filter(i => i.group === g).length; });
+  return {cards: groupCards(items), name: st.name, headline: headline(signing), counts, labels: GROUP_LABEL, order: GROUP_ORDER, items,
+    gaps: st.gaps.slice(), checked: st.checked.slice(), generated: st.asOf ? stamp(Date.parse(st.asOf)) : stamp(st.updated || Date.now()),
+    tool: `gv-selfcheck web ${VERSION}`, contact: CONTACT, repo: REPO_LIVE ? REPO : "", _rows: rows};
+}
+const CSV_FIELDS = ["group", "classification", "platform", "area", "object", "key_type", "key_detail", "algorithm", "key_id", "not_before", "not_after", "rotation", "trusted_by", "reason", "notes"];
+function toCsv(rows) {
+  const cell = v => {
+    let t = str(v);
+    if ("=+-@".includes(t[0] || " ")) t = "'" + t;  // keep spreadsheet apps from treating published values as formulas
+    return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const lines = [CSV_FIELDS.join(",")];
+  for (const r of rows) lines.push(CSV_FIELDS.map(f => cell(f === "group" ? GROUP_LABEL[GROUP[r.classification] || "unknown"] : r[f])).join(","));
+  return lines.join("\r\n") + "\r\n";
+}
+function toJson(p) { const o = Object.assign({}, p); delete o._rows; return JSON.stringify(o, null, 2); }
+
+/* ---------- Page state ---------- */
+const $ = id => document.getElementById(id);
+const SAMPLE = JSON.parse($("sample-data").textContent);
+const H = window.claude && window.claude.hot;
+let S = {name: "", asOf: "", sample: false, updated: 0, rows: [], gaps: [], checked: [], pending: [], runs: []};
+let mode = "okta", busy = false, seq = 0;
+
+const MODES = {
+  okta: {label: "Okta org domain", ph: "acme.okta.com", hint: "Checks the org authorization server and the default custom authorization server."},
+  entra: {label: "Entra ID tenant domain or ID", ph: "acme.onmicrosoft.com", hint: "Checks the tenant's token signing keys and its federation metadata (the SAML and WS-Federation signing certificate)."},
+  issuer: {label: "OIDC issuer URL", ph: "https://acme.okta.com/oauth2/aus1payments", hint: "Any issuer, such as another custom authorization server or a custom domain."},
+  saml: {label: "SAML metadata URL", ph: "https://acme.okta.com/app/salesforce/exk1abc/sso/saml/metadata", hint: "In Okta, it's on each app's Sign On tab."},
+  paste: {}
+};
+function setMode(m) {
+  mode = m;
+  for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.mode === m));
+  $("url-pane").hidden = m === "paste"; $("paste-pane").hidden = m !== "paste";
+  if (m !== "paste") { $("target-label").textContent = MODES[m].label; $("target").placeholder = MODES[m].ph; $("target-hint").textContent = MODES[m].hint; }
+  $("form-err").textContent = "";
+}
+function dropRun(key) {
+  const ids = S.runs.filter(r => r.key === key).map(r => r.id);
+  if (!ids.length) return;
+  const keep = x => !ids.includes(x.run);
+  S.rows = S.rows.filter(keep); S.gaps = S.gaps.filter(keep); S.checked = S.checked.filter(keep); S.pending = S.pending.filter(keep);
+  S.runs = S.runs.filter(r => r.key !== key);
+}
+function absorb(out, run) {
+  const tag = x => typeof x === "object" ? Object.assign(x, {run}) : {text: x, run};
+  S.rows.push(...out.rows.map(tag)); S.gaps.push(...out.gaps.map(tag)); S.checked.push(...out.checked.map(tag));
+  S.pending.push(...out.pending.map(p => Object.assign(p, {run, id: ++seq, draft: ""})));
+  S.updated = Date.now();
+}
+function leaveSample() { if (S.sample) S = {name: "", asOf: "", sample: false, updated: 0, rows: [], gaps: [], checked: [], pending: [], runs: []}; }
+const env = () => ({sample: S.sample, now: S.asOf ? new Date(S.asOf) : new Date()});
+const plain = st => ({rows: st.rows, gaps: st.gaps.map(g => g.text), checked: st.checked.map(c => c.text), name: st.name, asOf: st.asOf, updated: st.updated});
+
+async function loadSample() {
+  S = {name: SAMPLE.name, asOf: SAMPLE.asOf, sample: true, updated: 0, rows: [], gaps: [], checked: [], pending: [], runs: []};
+  const e = env();
+  const plans = [plan("okta", SAMPLE.okta), plan("entra", SAMPLE.entra), ...SAMPLE.saml.map(u => plan("saml", u))];
+  for (const p of plans) { const run = ++seq; S.runs.push({id: run, key: p.key}); absorb(await runPlan(p, e), run); }
+  render();
+}
+async function runCheck() {
+  if (busy) return;
+  const err = $("form-err"); err.textContent = "";
+  let p;
+  try { p = plan(mode, $("target").value); } catch (e) { err.textContent = e.message; $("target").focus(); return; }
+  if (p.switchTo) { setMode(p.switchTo); $("target-hint").textContent = "That's a Microsoft address, so it ran as an Entra ID check."; }
+  busy = true; $("run").disabled = true; $("run").textContent = "Checking…";
+  try {
+    leaveSample(); dropRun(p.key);
+    if (!S.name) S.name = p.name;
+    const run = ++seq; S.runs.push({id: run, key: p.key});
+    absorb(await runPlan(p, env()), run);
+  } catch (e) { err.textContent = "Something went wrong: " + e.message; }
+  busy = false; $("run").disabled = false; $("run").textContent = "Run check";
+  render();
+  $(S.pending.length ? "pending" : "report").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+}
+async function runPaste(text) {
+  const err = $("form-err"); err.textContent = "";
+  if (!text.trim()) { err.textContent = "Paste something first, or choose a file."; return; }
+  if (text.length > MAX_BYTES) { err.textContent = "That's more than 2 MB, which is far bigger than a key set or metadata file."; return; }
+  try {
+    leaveSample();
+    if (!S.name) S.name = "Pasted keys";
+    const run = ++seq; S.runs.push({id: run, key: "paste:" + run});
+    absorb(await readPasted(text, null, env()), run);
+    $("paste").value = "";
+  } catch (e) { err.textContent = e.message; return; }
+  render();
+  $(S.pending.length ? "pending" : "report").scrollIntoView({block: "start"});
+}
+async function resolvePending(id, text) {
+  const item = S.pending.find(p => p.id === id);
+  if (!item) return;
+  const box = $("perr-" + id);
+  if (!text.trim()) { box.textContent = "Paste what the link shows first, or choose the saved file."; return; }
+  try {
+    const out = await readPasted(text, item, env());
+    S.pending = S.pending.filter(p => p.id !== id);
+    absorb(out, item.run);
+  } catch (e) { box.textContent = e.message; return; }
+  render();
+}
+function skipPending(id) {
+  const item = S.pending.find(p => p.id === id);
+  if (!item) return;
+  S.pending = S.pending.filter(p => p.id !== id);
+  S.gaps.push({text: `${item.url}: skipped, because your browser couldn't read it`, run: item.run});
+  render();
+}
+
+/* ---------- Drawing ---------- */
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+const dot = g => el("span", "dot g-" + g);
+function renderPending() {
+  const list = $("pend-list"); list.textContent = "";
+  $("pending").hidden = !S.pending.length;
+  for (const p of S.pending) {
+    const a = el("article", "pend");
+    a.appendChild(el("h3", null, p.ctx.title || p.ctx.issuer || p.url));
+    const u = el("p", "url"), link = el("a", null, p.url + " ↗");
+    link.href = p.url; link.target = "_blank"; link.rel = "noopener noreferrer"; u.appendChild(link); a.appendChild(u);
+    let hint = p.kind === "saml" ? "Open it, then save the page and choose the file below. Or select all, copy, and paste." :
+      "Open it, select all, copy, and paste below. In Firefox, choose Raw Data first.";
+    if (p.ctx.missingOk) hint += " If the link shows an error or \"Not found\", this org has no default authorization server, so skip it.";
+    a.appendChild(el("p", "hint", hint));
+    const ta = el("textarea"); ta.id = "pend-" + p.id; ta.spellcheck = false; ta.value = p.draft || "";
+    ta.setAttribute("aria-label", "Paste for " + (p.ctx.title || p.url));
+    ta.placeholder = p.kind === "saml" ? "Paste the metadata XML" : (p.what === "keys" ? "Paste the key set JSON" : "Paste the discovery document JSON");
+    ta.addEventListener("input", () => { p.draft = ta.value; });
+    a.appendChild(ta);
+    const row = el("div", "row");
+    const add = el("button", "btn", "Add to report"); add.type = "button"; add.addEventListener("click", () => resolvePending(p.id, ta.value));
+    const lab = el("label", "file", "Or choose the saved file"), inp = el("input"); inp.type = "file";
+    inp.addEventListener("change", async () => { const f = inp.files[0]; if (!f) return; try { resolvePending(p.id, await fileText(f)); } catch (e) { $("perr-" + p.id).textContent = e.message; } });
+    lab.appendChild(inp);
+    const skip = el("button", "ghost", "Skip"); skip.type = "button"; skip.addEventListener("click", () => skipPending(p.id));
+    row.append(add, lab, skip); a.appendChild(row);
+    const e = el("p", "err"); e.id = "perr-" + p.id; e.setAttribute("role", "alert"); a.appendChild(e);
+    list.appendChild(a);
+  }
+  $("pending-h").textContent = S.pending.length === 1 ? "Your browser couldn't read one endpoint" : `Your browser couldn't read ${S.pending.length} endpoints`;
+}
+let lastPayload = null;
+function render() {
+  renderPending();
+  $("show-sample").hidden = S.sample;
+  const has = S.rows.length || S.gaps.length || S.checked.length;
+  $("report").hidden = !has;
+  $("checked-line").textContent = "";
+  if (!has) { lastPayload = null; save(); return; }
+  const D = lastPayload = buildPayload(plain(S));
+  $("rname").textContent = D.name || "Self-check";
+  const meta = $("rmeta"); meta.textContent = "";
+  if (S.sample) meta.appendChild(el("span", "tag", "Sample data"));
+  meta.appendChild(document.createTextNode(S.sample ? `Made-up org and tenant, as of ${D.generated.split(" at ")[0]}. Run a check above to replace it.` : `Generated ${D.generated}`));
+  $("headline").textContent = D.headline + ".";
+  const bar = $("bar"), legend = $("legend"); bar.textContent = ""; legend.textContent = "";
+  const parts = [];
+  for (const g of D.order) {
+    const n = D.counts[g]; if (!n) continue;
+    const s = el("span", "g-" + g); s.style.flexGrow = n; s.title = `${D.labels[g]}: ${n}`; bar.appendChild(s);
+    const li = el("li"); li.append(dot(g), el("span", null, D.labels[g] + " "), el("b", null, String(n))); legend.appendChild(li);
+    parts.push(`${D.labels[g]} ${n}`);
+  }
+  bar.setAttribute("aria-label", parts.join(", ") || "No signing keys read");
+  bar.hidden = !D.items.some(i => i.signing);
+  const cards = $("cards"); cards.textContent = "";
+  if (!D.cards.length) cards.appendChild(el("p", "hint", S.pending.length ? "No keys read yet. Paste the endpoints above to add them." : "Nothing could be read. See what couldn't be checked."));
+  for (const i of D.cards) {
+    const c = el("article", "card b-" + i.group), top = el("div", "top"), pill = el("span", "pill");
+    pill.append(dot(i.group), el("span", null, i.group_label));
+    top.append(pill, el("span", "key", i.key + (i.count > 1 ? ` · ${i.count} keys` : "")), el("span", "src", i.source));
+    c.append(top, el("p", "obj", i.object));
+    if (i.reason) c.appendChild(el("p", "reason", i.reason));
+    if (i.group === "interim" && !/^Symmetric/.test(i.reason)) c.appendChild(el("p", "reason", NIST_NOTE));
+    const dl = el("dl");
+    const row = (label, value, cls) => { if (!value) return; const w = el("div"); w.append(el("dt", null, label), el("dd", cls || null, value)); dl.appendChild(w); };
+    row("Who relies on it", i.trusted_by);
+    row("Who rotates it", i.rotation);
+    if (i.expires.length) {
+      let txt = i.expires[0] + (i.expires.length > 1 ? " (earliest)" : ""), cls = null;
+      if (i.days_left !== null && i.days_left < 0) { txt += " · expired"; cls = "warn"; }
+      else if (i.days_left !== null && i.days_left <= 90) { txt += ` · in ${i.days_left} days`; cls = "warn"; }
+      row("Expires", txt, cls);
+    }
+    row(i.key_ids.length > 1 ? "Key IDs" : "Key ID", i.key_ids.join(", "), "mono");
+    c.appendChild(dl);
+    if (i.notes) c.appendChild(el("p", "notes", i.notes));
+    cards.appendChild(c);
+  }
+  $("gaps-wrap").hidden = !D.gaps.length;
+  const ul = $("gaps"); ul.textContent = "";
+  D.gaps.forEach(g => ul.appendChild(el("li", null, g)));
+  $("checked-line").textContent = "Checked: " + (D.checked.join("; ") || "nothing yet");
+  save();
+}
+
+/* ---------- Export ---------- */
+const topLevel = (() => { try { return window.top === window.self; } catch (e) { return false; } })();
+const fileBase = () => "gv-selfcheck-" + (str(S.name).replace(/[^a-z0-9.-]+/gi, "-").replace(/^-+|-+$/g, "") || "report");
+async function copyOut(kind) {
+  if (!lastPayload) return;
+  const text = kind === "csv" ? toCsv(lastPayload._rows) : toJson(lastPayload);
+  $("copied").textContent = ""; $("copybox").hidden = true;
+  try { await navigator.clipboard.writeText(text); $("copied").textContent = `Copied the ${kind.toUpperCase()} to your clipboard.`; }
+  catch (e) {
+    $("copylabel").textContent = `Copying isn't allowed here. Select all of the ${kind.toUpperCase()} below and copy it.`;
+    $("copytext").value = text; $("copybox").hidden = false; $("copytext").focus(); $("copytext").select();
+  }
+}
+function download(kind) {
+  if (!lastPayload) return;
+  const text = kind === "csv" ? toCsv(lastPayload._rows) : toJson(lastPayload);
+  const url = URL.createObjectURL(new Blob([text], {type: kind === "csv" ? "text/csv" : "application/json"}));
+  const a = el("a"); a.href = url; a.download = `${fileBase()}.${kind}`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- Keep work across a page refresh in the Claude viewer ---------- */
+function save() { /* state is read by the snapshot callback below */ }
+if (H && H.snapshot) { try { H.snapshot(() => JSON.parse(JSON.stringify({S, mode, target: $("target").value, paste: $("paste").value, seq}))); } catch (e) { /* not available */ } }
+function start(d) {
+  if (d && d.S && Array.isArray(d.S.rows)) {
+    S = d.S; seq = d.seq || 0; setMode(d.mode || "okta"); $("target").value = d.target || ""; $("paste").value = d.paste || "";
+    render();
+  } else loadSample();
+}
+
+/* ---------- Wiring ---------- */
+$("ver").textContent = VERSION;
+document.querySelectorAll("[data-repo]").forEach(n => { n.hidden = !REPO_LIVE; });
+for (const b of $("tabs").children) b.addEventListener("click", () => { setMode(b.dataset.mode); (mode === "paste" ? $("paste") : $("target")).focus(); });
+$("tabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const tabs = [...$("tabs").children], i = tabs.findIndex(t => t.dataset.mode === mode);
+  const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+  setMode(n.dataset.mode); n.focus();
+});
+$("form").addEventListener("submit", e => { e.preventDefault(); mode === "paste" ? runPaste($("paste").value) : runCheck(); });
+$("paste-file").addEventListener("change", async () => {
+  const f = $("paste-file").files[0]; if (!f) return;
+  try { await runPaste(await fileText(f)); } catch (e) { $("form-err").textContent = e.message; }
+  $("paste-file").value = "";
+});
+$("show-sample").addEventListener("click", () => { loadSample().then(() => $("report").scrollIntoView({block: "start"})); });
+$("clear").addEventListener("click", () => {
+  S = {name: "", asOf: "", sample: false, updated: 0, rows: [], gaps: [], checked: [], pending: [], runs: []};
+  $("copybox").hidden = true; $("copied").textContent = ""; render(); $("target").focus();
+});
+$("copy-json").addEventListener("click", () => copyOut("json"));
+$("copy-csv").addEventListener("click", () => copyOut("csv"));
+$("dl-json").hidden = $("dl-csv").hidden = !topLevel;
+$("dl-json").addEventListener("click", () => download("json"));
+$("dl-csv").addEventListener("click", () => download("csv"));
+
+window.gvSelfcheck = Object.freeze({version: VERSION, classify, describeJwk, describeCert, rowFromJwk, rowFromCert, parseSamlMetadata,
+  buildPayload: () => lastPayload && JSON.parse(toJson(lastPayload)), csv: () => lastPayload && toCsv(lastPayload._rows), sha1Hex});
+
+if (H && H.ready) H.ready(start); else start(H && H.data || {});
+}
+</script>
+</body>
+</html>
