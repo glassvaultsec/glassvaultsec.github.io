@@ -271,7 +271,7 @@ footer p{margin:0 0 6px}
 {
 "use strict";
 /* ---------- Labels: same rules as gv_selfcheck/classify.py ---------- */
-const VERSION = "0.1.4";
+const VERSION = "0.1.5";
 const MAX_BYTES = 2 * 1024 * 1024, TIMEOUT_MS = 20000, EXPIRY_WARNING_DAYS = 90, DAY = 86400000;
 const WEAK = "Weak", FLAGGED = "Flagged", BELOW_FLOOR = "Below interim floor", INTERIM = "Interim", POST_QUANTUM = "Post-quantum", UNKNOWN = "Unknown";
 const GROUP = {[WEAK]: "replace", [FLAGGED]: "plan", [BELOW_FLOOR]: "plan", [UNKNOWN]: "unknown", [INTERIM]: "interim", [POST_QUANTUM]: "pq"};
@@ -911,7 +911,7 @@ const $ = id => document.getElementById(id);
 const SAMPLE = JSON.parse($("sample-data").textContent);
 const H = window.claude && window.claude.hot;
 let S = {name: "", asOf: "", sample: false, updated: 0, rows: [], gaps: [], checked: [], pending: [], runs: []};
-let mode = "okta", busy = false, seq = 0;
+let mode = "okta", busy = false, seq = 0, drafts = {};  /* drafts: what was typed on each tab */
 
 const MODES = {
   okta: {label: "Okta org domain", ph: "acme.okta.com", hint: "Checks the org authorization server and the default custom authorization server."},
@@ -921,6 +921,10 @@ const MODES = {
   paste: {}
 };
 function setMode(m) {
+  if (m !== mode) {
+    if (mode !== "paste") drafts[mode] = $("target").value;
+    if (m !== "paste") $("target").value = drafts[m] || "";
+  }
   mode = m;
   for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.mode === m));
   $("url-pane").hidden = m === "paste"; $("paste-pane").hidden = m !== "paste";
@@ -940,6 +944,11 @@ function absorb(out, run) {
   S.pending.push(...out.pending.map(p => Object.assign(p, {run, id: ++seq, draft: ""})));
   S.updated = Date.now();
 }
+/* The title names every target in the report, since each new check adds to it. */
+function nameReport() {
+  const names = [...new Set(S.runs.map(r => r.name).filter(Boolean))];
+  if (names.length) S.name = names.length < 3 ? names.join(" + ") : `${names[0]} + ${names.length - 1} more`;
+}
 function leaveSample() { if (S.sample) S = {name: "", asOf: "", sample: false, updated: 0, rows: [], gaps: [], checked: [], pending: [], runs: []}; }
 const env = () => ({sample: S.sample, now: S.asOf ? new Date(S.asOf) : new Date()});
 const plain = st => ({rows: st.rows, gaps: st.gaps.map(g => g.text), checked: st.checked.map(c => c.text), name: st.name, asOf: st.asOf, updated: st.updated});
@@ -956,12 +965,11 @@ async function runCheck() {
   const err = $("form-err"); err.textContent = "";
   let p;
   try { p = plan(mode, $("target").value); } catch (e) { err.textContent = e.message; $("target").focus(); return; }
-  if (p.switchTo) { setMode(p.switchTo); $("target-hint").textContent = "That's a Microsoft address, so it ran as an Entra ID check."; }
+  if (p.switchTo) { const typed = $("target").value; setMode(p.switchTo); $("target").value = typed; $("target-hint").textContent = "That's a Microsoft address, so it ran as an Entra ID check."; }
   busy = true; $("run").disabled = true; $("run").textContent = "Checking…";
   try {
     leaveSample(); dropRun(p.key);
-    if (!S.name) S.name = p.name;
-    const run = ++seq; S.runs.push({id: run, key: p.key});
+    const run = ++seq; S.runs.push({id: run, key: p.key, name: p.name}); nameReport();
     absorb(await runPlan(p, env()), run);
   } catch (e) { err.textContent = "Something went wrong: " + e.message; }
   busy = false; $("run").disabled = false; $("run").textContent = "Run check";
@@ -974,9 +982,9 @@ async function runPaste(text) {
   if (text.length > MAX_BYTES) { err.textContent = "That's more than 2 MB, which is far bigger than a key set or metadata file."; return; }
   try {
     leaveSample();
-    if (!S.name) S.name = "Pasted keys";
-    const run = ++seq; S.runs.push({id: run, key: "paste:" + run});
-    absorb(await readPasted(text, null, env()), run);
+    const out = await readPasted(text, null, env());
+    const run = ++seq; S.runs.push({id: run, key: "paste:" + run, name: "Pasted keys"}); nameReport();
+    absorb(out, run);
     $("paste").value = "";
   } catch (e) { err.textContent = e.message; return; }
   render();
@@ -1046,7 +1054,7 @@ function render() {
   $("rname").textContent = D.name || "Self-check";
   const meta = $("rmeta"); meta.textContent = "";
   if (S.sample) meta.appendChild(el("span", "tag", "Sample data"));
-  meta.appendChild(document.createTextNode(S.sample ? `Made-up org and tenant, as of ${D.generated.split(" at ")[0]}. Run a check above to replace it.` : `Generated ${D.generated}`));
+  meta.appendChild(document.createTextNode(S.sample ? `Made-up org and tenant, as of ${D.generated.split(" at ")[0]}. Run a check above to replace it.` : `Generated ${D.generated}. Each new check is added to this report. Start over clears it.`));
   $("headline").textContent = D.headline + ".";
   const bar = $("bar"), legend = $("legend"); bar.textContent = ""; legend.textContent = "";
   const parts = [];
@@ -1112,10 +1120,10 @@ function download(kind) {
 
 /* ---------- Keep work across a page refresh in the Claude viewer ---------- */
 function save() { /* state is read by the snapshot callback below */ }
-if (H && H.snapshot) { try { H.snapshot(() => JSON.parse(JSON.stringify({S, mode, target: $("target").value, paste: $("paste").value, seq}))); } catch (e) { /* not available */ } }
+if (H && H.snapshot) { try { H.snapshot(() => JSON.parse(JSON.stringify({S, mode, target: $("target").value, drafts, paste: $("paste").value, seq}))); } catch (e) { /* not available */ } }
 function start(d) {
   if (d && d.S && Array.isArray(d.S.rows)) {
-    S = d.S; seq = d.seq || 0; setMode(d.mode || "okta"); $("target").value = d.target || ""; $("paste").value = d.paste || "";
+    S = d.S; seq = d.seq || 0; drafts = d.drafts || {}; setMode(d.mode || "okta"); $("target").value = d.target || ""; $("paste").value = d.paste || "";
     render();
   } else loadSample();
 }
@@ -1139,6 +1147,7 @@ $("paste-file").addEventListener("change", async () => {
 $("show-sample").addEventListener("click", () => { loadSample().then(() => $("report").scrollIntoView({block: "start"})); });
 $("clear").addEventListener("click", () => {
   S = {name: "", asOf: "", sample: false, updated: 0, rows: [], gaps: [], checked: [], pending: [], runs: []};
+  drafts = {}; $("target").value = "";
   $("copybox").hidden = true; $("copied").textContent = ""; render(); $("target").focus();
 });
 $("copy-json").addEventListener("click", () => copyOut("json"));
